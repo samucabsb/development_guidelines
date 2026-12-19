@@ -11,7 +11,7 @@ Antes de chamar um modelo *frontier*, tente resolver na ordem abaixo:
 
 1. **Custo ~\$0 — Código determinístico / SQL / regex / lookup:** regras exatas, cálculos, datas, validação de schema.
 2. **Custo mínimo — Cache exato (hash):** chave = `(prompt_version, model_id, corpus_version, normalized_input)`. Em FAQs e fluxos repetitivos, economiza 30–70% das chamadas.
-3. **Custo baixíssimo — Cache semântico (com cautela!):** embedding local + similaridade cosseno com threshold conservador (ex.: `≥ 0.94`). **Sempre** inclua `corpus_version` e `prompt_version` na chave e **nunca** use em respostas personalizadas, dados privados ou fluxos sensíveis (risco de vazamento/erro!).
+3. **Custo baixíssimo — Cache semântico (com cautela!):** embedding local + similaridade cosseno com threshold conservador (ex.: `≥ 0.94`). **Sempre** inclua `corpus_version` e `prompt_version` na chave, **valide com um conjunto de pares opostos** (exige `0` falsos positivos!) e **nunca** use em respostas personalizadas, dados privados ou fluxos sensíveis.
 4. **Custo baixo — Modelos clássicos / embeddings / reranker local:** classificação binária/multiclasse, detecção de intenção, guardrails leves e busca híbrida (BM25 + vetorial).
 5. **Custo moderado — SLM / modelo rápido e barato (Model Routing / Cascading):** resolva 70–85% das requisições simples com modelo pequeno/barato e **escale para o modelo forte apenas** quando:
    - a confiança/validação falhar;

@@ -18,7 +18,11 @@
 | **Performance / Estresse** (`Lighthouse`/`k6`/soak/chaos) | Garantir SLOs sob carga e falha | Lighthouse | Micro-bench | Smoke | Load+Spike | Soak | Chaos |
 
 ### Regras de Qualidade dos Testes (Anti-Teste-Falso)
-- **Herméticos e determinísticos:** seed fixa, relógio congelado quando necessário, zero dependência de internet externa no CI rápido (`ci.yml`).
+- **Herméticos, determinísticos e estritamente offline:** seed fixa, relógio congelado quando necessário e flags `HF_HUB_OFFLINE=1` / `TRANSFORMERS_OFFLINE=1` no CI para que qualquer download acidental falhe na hora.
+- **Smoke check de imports sem dev-deps (T2+):** garanta no CI que importar o app funciona apenas com dependências de produção (pega pacotes vazados de `dev`).
+- **Teste de discriminação contra commit pré-fix (gates críticos):** em bugs graves de segurança/triagem, valide que o novo teste realmente **reprova** a versão anterior ao fix.
+- **Gate BDD / Spec-Driven (T3+):** PR `feat/*` que altera `src/` sem atualizar `specs/` (ou `.feature`) falha no CI (mantém spec viva!).
+- **Lighthouse autenticado (T3+):** rode auditoria de performance/a11y também nas telas **logadas com dados sintéticos**, não só na landing page pública.
 - **Teste comportamento, não implementação:** refatorar uma função interna não deve quebrar 20 testes se o resultado observável não mudou.
 - **Nunca mocke o que você está testando:** mocke só fronteira externa (e API paga de LLM!).
 - **Dados sintéticos sempre:** **jamais** use CPF, fatura, áudio, conversa ou documento real de cliente em testes, fixtures ou prints de PR.

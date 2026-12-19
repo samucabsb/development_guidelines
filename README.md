@@ -60,7 +60,7 @@ templates/
   github-workflows/                        # ci-static-t0, ci-python-t2-t3, contratos-revisao (SHAs reais verificados)
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
   pre-commit-config.yaml / pyproject-python-strict.toml / k6-load-test.js
-benchmarks/                                # Aprendizados reais consolidados da auditoria de 8 repositórios
+benchmarks/                                # Aprendizados reais consolidados da auditoria de 13 repositórios
 ```
 
 ---

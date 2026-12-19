@@ -42,6 +42,13 @@ Centralize **todas** as chamadas a provedores de LLM/embeddings/STT em um único
   - *Safety / Guardrail Block Rate* e *False Positive Rate*;
   - **Custo médio por tarefa (`USD/task`) e latência (`TTFT`, `P50`, `P95`).**
 - **Versão congelada (`versao_congelada.json`):** trave modelo, `temperature`, `seed`, versão do índice e hashes SHA-256 dos prompts.
+- **Lock criptográfico de Holdouts (`holdouts.sha256.json`):** proteja o split de teste com teste automatizado de checksum; qualquer alteração no holdout exige atualização consciente no mesmo PR.
+- **Regra Anti-Leakage / Anti-Gaming (para humanos e agentes de IA):** proíba o agente de ler o split de teste para ajustar prompts e proíba alterar metas/dados para "o número fechar".
+- **Catraca `falha_conhecida` + `piso_conhecido`:** limitações conhecidas viram aviso (evita CI vermelho eterno que mascara regressões novas), mas **voltam a falhar** se a métrica cair abaixo do piso já medido.
+- **Contexto Oráculo & Piso de Ruído:** avalie a geração separada da busca usando contexto oráculo e meça a variância baseline (temp=0/seed fixa) — diferenças menores que o piso de ruído não são "melhora".
+- **Monitoramento de Drift (T4+):** acompanhe *Population Stability Index (PSI)* sobre distribuições agregadas (sem texto do usuário!) com `amostra_minima` para evitar alarme falso em baixo volume.
+- **Justiça Algorítmica (quando o modelo afeta pessoas):** meça calibração/erros por subgrupo (ex.: *Conformalized Quantile Regression* / contrafactual) sem usar atributo protegido como entrada da inferência, com critério go/no-go pré-registrado.
+- **CI Anti-Data-Drift:** em pipelines com DVC, rode smoke de inferência + regeneração de agregados + `git diff --exit-code` no CI (pulando com segurança em PR de fork).
 - **Honestidade científica:** **nunca** esconda, edite ou apague um relatório de eval reprovado. Preserve a evidência histórica e documente por que o candidato falhou.
 - **CI separado:** `ci.yml` (rápido, determinístico, sem custo de API) separado de `eval.yml` (manual/noturno ou quando prompt/chunking/modelo muda).
 
