@@ -29,6 +29,9 @@ Seja direto, objetivo e cite **arquivo:linha** para cada achado. Não elogie à 
    - Novas GitHub Actions / imagens / modelos externos estão pinados por SHA/digest?
 6. **Doc Drift:**
    - `README.md`, `AGENTS.md`, ADRs, `openapi.d.ts` ou artefatos derivados ficaram desatualizados após esta mudança?
+7. **Product Craft (UX) & Concorrência de Dados:**
+   - Fluxos de UI tratam os 4 estados (*loading, empty c/ CTA, error acionável, success*), responsividade mobile-first, `WCAG 2.2 AA` e zero botão morto/placeholder?
+   - Escritas compostas em banco usam transação ACID? Contadores/saldos/estoque têm proteção contra *race condition*, *idempotency keys* em rotas críticas, constraints no DB e paginação por cursor?
 
 ## Formato de Saída
 Classifique cada achado em:

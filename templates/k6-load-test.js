@@ -55,6 +55,12 @@ export const options = {
   },
 };
 
+http.setResponseCallback(
+  PROFILE === "spike"
+    ? http.expectedStatuses(200, 429)
+    : http.expectedStatuses(200),
+);
+
 export default function () {
   const res = http.get(`${BASE_URL}${ENDPOINT}`, { timeout: "5s" });
   check(res, {

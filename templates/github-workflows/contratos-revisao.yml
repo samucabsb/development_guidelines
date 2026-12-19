@@ -3,6 +3,8 @@
 name: Aprovações de Contratos
 
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   pull_request_review:
     types: [submitted, edited, dismissed]
 

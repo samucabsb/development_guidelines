@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   static-quality:
-    name: Tamanho, Higiene & Integridade HTML
+    name: Tamanho, Higiene, SRI & Links HTML
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,24 +28,45 @@ jobs:
             exit 1
           fi
 
-      - name: Checar CDN sem SRI (integrity) em HTML
+      - name: Exigir SRI (integrity) em CDNs externas e validar links/assets locais em HTML
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import pathlib, re, sys
-          bad = []
+
+          errors = []
+          tag_re = re.compile(r'<(?:script|link|img|a)\b[^>]+(?:src|href)="([^"]+)"[^>]*>', re.I)
+
           for html in pathlib.Path(".").rglob("*.html"):
               if ".git" in html.parts:
                   continue
               text = html.read_text(encoding="utf-8", errors="ignore")
-              for m in re.finditer(r'<(?:script|link)\b[^>]+(?:src|href)="https://[^"]+"[^>]*>', text, re.I):
+              for m in tag_re.finditer(text):
                   tag = m.group(0)
-                  if "stylesheet" in tag.lower() or tag.lower().startswith("<script"):
-                      if "integrity=" not in tag.lower():
-                          bad.append(f"{html}: {tag[:120]}")
-          if bad:
-              print("::warning::Recursos CDN sem integrity (SRI):")
-              for item in bad:
-                  print(" -", item)
+                  target = m.group(1)
+                  low_tag = tag.lower()
+
+                  # CDN externa de script/stylesheet exige SRI (opt-out intencional: adicione <!-- allow-no-sri --> na linha)
+                  if target.startswith("https://"):
+                      if ("stylesheet" in low_tag or low_tag.startswith("<script")) and "integrity=" not in low_tag:
+                          if "allow-no-sri" not in low_tag:
+                              errors.append(f"SRI AUSENTE em {html}: {tag[:120]}")
+                      continue
+
+                  if target.startswith(("http://", "mailto:", "tel:", "data:", "#")):
+                      continue
+
+                  clean = target.split("#", 1)[0].split("?", 1)[0]
+                  if not clean:
+                      continue
+                  resolved = (html.parent / clean).resolve()
+                  if not resolved.exists():
+                      errors.append(f"LINK/ASSET QUEBRADO em {html}: {target}")
+
+          if errors:
+              for e in errors:
+                  print(f"::error::{e}")
+              sys.exit(1)
+          print("OK: SRI e links/assets locais HTML válidos!")
           PY

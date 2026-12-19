@@ -1,0 +1,43 @@
+# Template .dockerignore seguro para projetos Python (T2–T5)
+# Evita inflar a imagem de produção e impede vazamento de segredos, testes, evals ou dados brutos.
+
+.git
+.github
+.venv
+.agents
+.claude
+__pycache__
+*.py[cod]
+*.tsbuildinfo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Segredos e ambiente local
+.env
+.env.*
+!.env.example
+
+# Tudo que NÃO é runtime
+tests/
+eval/
+evals/
+docs/
+notebooks/
+scripts/
+output/
+benchmarks/
+specs/
+
+# Binários e arquivos pesados
+*.pdf
+*.mp4
+*.webm
+*.wav
+*.zip
+*.tar.gz
+*.csv.gz
+*.parquet
+corpus/*/originais/
+data/raw/
+data/staging/
