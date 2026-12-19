@@ -1,58 +1,60 @@
-# 07 — Observabilidade, SRE, Versionamento & Anti-Doc-Drift
+# 07 — Produção, Observabilidade, SRE & Manutenção (Day 2)
 
-> **Se você não mede, você não otimiza.** E se a documentação mente sobre o que está em produção, ninguém (nem humanos, nem agentes de IA) consegue confiar no repositório.
+> **Entregar o projeto é só 20% da vida dele.** Os outros 80% são operar em produção com tranquilidade, detectar falhas antes do usuário, atualizar dependências sem quebrar e manter o código limpo ao longo dos meses. *(Para documentação, requisitos e diagramas, veja [`08-documentacao-requisitos-e-diagramas.md`](08-documentacao-requisitos-e-diagramas.md).)*
 
 ---
 
 ## 1. Observabilidade Proporcional por Tier
 
-- **T0:** analytics leve/sem cookies (opcional) + monitoramento de uptime simples e Lighthouse CI.
-- **T1:** logging limpo (sem `print` solto em lib) + exit codes claros + resumo de execução (duração, itens processados, falhas).
-- **T2:** **logs estruturados em JSON** em `stdout`/`stderr` com `request_id`/`trace_id`, duração e status + endpoint `/health`.
-- **T3:** **OpenTelemetry (OTel)** *realmente incluído no runtime* (não apenas em `dev`!) + endpoints `/health/live`, `/health/ready` e **`/metrics` (Prometheus)** cobrindo:
+- **T0:** uptime simples + Lighthouse CI.
+- **T1:** logging limpo (sem `print` em lib), exit codes claros e resumo da execução.
+- **T2:** **logs estruturados em JSON** (`stdout`/`stderr`) com `request_id`/`trace_id`, duração e status + `/health`.
+- **T3:** **OpenTelemetry (OTel)** *realmente nas dependências de runtime* (nunca só em `dev`!), `/health/live`, `/health/ready`, `/status` (expondo `commit_sha`) e **`/metrics` (Prometheus)**:
   - **RED** (Rate, Errors, Duration `P50`/`P95`/`P99`);
+  - **USE** (Utilization, Saturation, Errors — CPU, RAM, pool DB, fila);
   - **Métricas de IA:** `tokens_in`, `tokens_out`, `cache_hit_ratio`, `usd_per_request`, `fallback_count`, `guardrail_blocks`;
   - **Tracing de LLM** (Langfuse / Arize Phoenix / MLflow Tracing) — **com PII redacted**.
-- **T4–T5:** stack completa **Prometheus + Alertmanager + Grafana + Loki + Alloy + Jaeger/OTLP**:
-  - **Testes unitários de regras de alerta** no CI com `promtool test rules` (padrão *LexCLT*);
-  - Dashboards versionados como código (JSON) e usuário Postgres *read-only* para métricas;
-  - **SLIs/SLOs & Error Budgets** explícitos + runbooks curtos de resposta a incidentes.
+- **T4–T5:** **Prometheus + Alertmanager + Grafana + Loki + Alloy + Jaeger/OTLP**, regras de alerta **testadas unitariamente com `promtool test rules`**, dashboards versionados como código, usuário Postgres *read-only* para métricas, **SLIs/SLOs & Error Budgets** formais.
 
-> **Armadilha comum (evite!):** Não suba um `docker-compose.yml` com Jaeger esperando OTLP em `:4318` se `opentelemetry-exporter-otlp` não estiver nas dependências de runtime da imagem de produção.
+> **Regra anti-armadilha:** Nunca suba um Jaeger/Prometheus no Compose esperando OTLP/métricas se o exportador não estiver ativo no runtime da imagem de produção.
 
 ---
 
-## 2. Versionamento Universal
+## 2. Deploy, Rollback & Migrations Seguras (Zero Downtime)
 
-- **Git:** Trunk-Based Development (`feat/...`, `fix/...`, `chore/...`, `refactor/...`), PRs atômicos e revisáveis, **SemVer** (`MAJOR.MINOR.PATCH`) + tags de release.
-- **Contratos & APIs:** prefixo explícito (`/v1/...`), schema versionado e `CHANGELOG.md` objetivo.
-- **Deploy & Rollback:** tags de imagem imutáveis (`sha-<commit>` + `vX.Y.Z`), endpoint `/status` expondo o `commit_sha` em produção (para validação pós-deploy!), **Rolling Update / Blue-Green / Canary** + **Feature Flags** proporcionais ao risco.
-- **Métricas de Engenharia (DORA / SPACE — nunca "linhas de código por IA"):**
-  - *Lead time for changes* (ciclo de PR);
-  - *Deployment frequency*;
-  - *Change failure rate*;
-  - *MTTR* (tempo de recuperação);
-  - Satisfação/clareza do desenvolvedor (menos retrabalho e atrito).
-
----
-
-## 3. Política Anti-Doc-Drift (Documentação que Não Mente)
-
-Em **quase todos** os projetos auditados havia contradição entre `README.md` e código real (fases marcadas como "planejadas" já entregues, `pgvector` prometido mas não usado em runtime, `pytest` no README vs. `unittest` no CI, nomes de marca diferentes).
-
-Regras obrigatórias:
-1. **Fonte única de verdade:** nunca duplique números voláteis (contagem de testes, linhas, quantidade de ADRs, versões) manualmente em 5 arquivos diferentes.
-2. **Mesmo PR, mesma verdade:** se um PR muda arquitetura, marca, comando de teste, stack ou status de fase, **o mesmo PR atualiza `README.md`, `AGENTS.md` e o ADR correspondente**.
-3. **Verificação automática de sincronia:** quando um arquivo deriva de outro (ex.: JSON exportado, `openapi.d.ts`, `locais-encontros.json`), rode `git diff --exit-code` no CI após regenerar.
-4. **Fragmentos de status por PR (para times com vários PRs paralelos):** em vez de todos editarem o mesmo `STATUS.md` e gerarem conflito, crie fragmentos pequenos em `docs/status/` (padrão *Grupo 7*).
-5. **ADRs enxutos e honestos:** só escreva ADR para decisões com trade-off real (`contexto`, `decisão`, `alternativas descartadas`, `gatilho de revisão`). Nunca apague ADRs antigos — marque como `Superseded by ADR-XXXX`.
+- **Versionamento:** Trunk-Based Development, PRs atômicos (≤ 400 linhas úteis), **SemVer** (`MAJOR.MINOR.PATCH`) + tags imutáveis (`sha-<commit>` + `vX.Y.Z`).
+- **Estratégia proporcional ao risco:**
+  - **T0–T2:** deploy atômico + smoke test + rollback imediato para tag anterior.
+  - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status`.
+  - **T4–T5:** *Blue-Green* ou *Canary* (1–5% → 25% → 100%) + **Feature Flags** (desacoplar deploy de lançamento!).
+- **Migrations de banco (*Expand and Contract* em T3+):**
+  - **Nunca** renomeie ou apague uma coluna/tabela em uso num único deploy!
+  - **Passo 1 (Expand):** adicione a nova coluna/tabela compatível com o código antigo.
+  - **Passo 2 (Migrate):** faça backfill e passe o código novo a ler/escrever nela.
+  - **Passo 3 (Contract):** só depois que 100% dos pods estiverem no código novo, remova a coluna antiga.
 
 ---
 
-## 4. Política Anti-Git-Bloat (Repositório Sempre Leve)
+## 3. Manutenção Contínua (*Day 2 Engineering*)
 
-Um clone rápido (`< 5–10s`) é higiene básica de engenharia:
-- Limite padrão no pre-commit e CI: **nenhum arquivo novo > 1 MB** (exceções raras e justificadas).
-- Vídeos `.mp4`/`.webm`, apresentações, `.zip` de relatórios e datasets pesados vão para **GitHub Releases**, **DVC** ou **Object Storage** — nunca no Git.
-- Imagens de UI em `docs/` ou `public/` devem ser otimizadas (WebP/AVIF, tipicamente < 200 KB).
-- Nunca commite `*.tsbuildinfo`, `node_modules/`, `__pycache__/`, `.env`, `.sqlite`, `.parquet` ou artefatos temporários de `output/`.
+| Rotina | Frequência Sugerida | Como Automatizar |
+|---|---|---|
+| **Atualização de dependências** | Semanal / quinzenal | **Dependabot / Renovate** agrupando patches (com CI verde antes do merge) |
+| **Scan de vulnerabilidades (SCA/Container)** | Semanal (cron CI) | `pip-audit`, `npm audit`, `trivy` |
+| **Backup & Restore TESTADO** | Backup diário; **restore testado mensal** (T3+) | Backup que nunca foi restaurado **não é backup**; documente RPO/RTO |
+| **Limpeza de dívida & código morto** | Mensal / por sprint | `vulture` / `knip`, remover feature flags antigas e código depreciado (*sunset*) |
+| **Reavaliação de modelos/prompts (IA)** | Mensal / trimestral | Alerta de idade > 90 dias, re-run no Golden Set, comparar custo vs. novos modelos |
+| **Revisão de custos (FinOps)** | Mensal | Checar `USD/task`, `cache_hit_ratio`, containers ociosos e bancos superdimensionados |
+
+---
+
+## 4. Incidentes, Post-Mortem & Métricas DORA/SPACE
+
+- **Alertas acionáveis apenas:** se um alerta dispara e ninguém precisa agir, **apague ou ajuste o threshold** (anti-fadiga de alerta). Todo alerta crítico aponta para um **runbook**.
+- **Post-Mortem *Blameless* (sem caça às bruxas):** todo incidente relevante (T3+) gera um registro curto em [`templates/docs/post-mortem.md`](../templates/docs/post-mortem.md): *o que aconteceu, linha do tempo, causa raiz, por que os guardrails não pegaram e ações concretas com dono e prazo*.
+- **Métricas de saúde de engenharia (DORA / SPACE — nunca "linhas geradas por IA"):**
+  - *Lead Time for Changes* (tempo de abertura até produção);
+  - *Deployment Frequency*;
+  - *Change Failure Rate* (% de deploys que causaram erro/rollback);
+  - *MTTR* (tempo médio de recuperação);
+  - Fricção / retrabalho / clareza do time (SPACE).
