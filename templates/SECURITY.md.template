@@ -1,0 +1,17 @@
+# Política de Segurança (`SECURITY.md`)
+
+## Como Reportar uma Vulnerabilidade
+**Não** abra uma issue pública para falhas de segurança.
+
+Envie um relato privado para: `<email-de-seguranca@dominio>` *(ou use **Security → Report a vulnerability** do GitHub)* contendo:
+- Descrição objetiva da falha e impacto potencial;
+- Passos mínimos para reproduzir (use **apenas** dados sintéticos);
+- Sugestão de correção (opcional).
+
+## Prazo de Resposta (SLA)
+- **Confirmação de recebimento:** até 48 horas úteis.
+- **Triagem e plano de correção:** até 5 dias úteis (críticas: prioridade imediata).
+
+## Escopo & Divulgação Responsável
+- Apenas testes em ambientes autorizados e sem acesso/exfiltração de dados reais de terceiros.
+- Reconhecemos relatos de boa-fé após a correção ser publicada.
