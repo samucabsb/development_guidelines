@@ -1,4 +1,4 @@
-# Development Guidelines — Engenharia Nível Big Tech com IA (T0 → T5)
+# Development Guidelines
 
 Sistema modular de **diretrizes, prompts, skills e templates** para desenvolver com inteligência artificial no mesmo padrão de engenharia de **Google, Microsoft, Meta, Apple, Nubank, iFood e Mercado Livre** — **sem over-engineering**.
 
