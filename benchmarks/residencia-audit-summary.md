@@ -18,3 +18,16 @@
 
 ## Lição Principal
 **Nenhum projeto tirou nota alta por ter mais ferramentas.** Os melhores escolheram o **menor conjunto certo** e cercaram código, dados, contratos, custos, segurança, docs e agentes de IA com **guardrails determinísticos automáticos** — mantendo o repositório leve, honesto e sem código morto.
+
+---
+
+## Lições Diretas: `DESAFIO-2/development` (8,6) vs. Top 5 (8,7–9,1)
+
+- **Onde `DESAFIO-2/development` já lidera todos os 13 projetos:** AppSec & Supply Chain (**39/39 Actions SHA-pinned**, 11 ferramentas de segurança/QA no CI), política *fail-closed* de LLM, `evals/` isolado com lockfile próprio e **zero** `except Exception: pass` em 24k LOC.
+- **Os 6 pontos onde o Top 5 (`8,7–9,1`) pontuou mais alto — e que valem atenção constante nos próximos projetos:**
+  1. **Doc-drift & marca:** manter `README.md`, ADRs e nome do produto 100% sincronizados no mesmo PR da mudança.
+  2. **Arquitetura enforçada por código:** usar `import-linter` / teste AST para impedir vazamentos (`domain`/`application` → `infrastructure`) e manter scripts `demo*.py`/`TestClient` fora de `app/`.
+  3. **Tamanho saudável de módulo:** evitar *god-modules* de 1.000–1.800 LOC (referência *Artemis*: maior arquivo de produção com 452 LOC).
+  4. **Higiene de Git & Docker:** manter repositório leve com DVC/Releases (referência *Artemis* 3,8 MB / *EconoMIA* 13,5 MB, contra ~34 MB de snapshots/ZIPs) e `.dockerignore` limpo.
+  5. **Observabilidade fechada no runtime:** nunca subir Jaeger/Prometheus no Compose sem `opentelemetry-exporter-otlp` nas dependências de runtime + endpoint `/metrics` real.
+  6. **Confiança extra no CI:** testes 100% offline (`HF_HUB_OFFLINE=1`), *smoke check* sem dev-deps, drill de backup/restore com SHA-256 e `OpenAPI → TS` travado no CI.

@@ -17,7 +17,52 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Validar arquivos <= 1 MB, JSON, TOML, YAML, SKILL.md e links internos
+      - name: Validar YAML e frontmatter de skills (strict via Ruby)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -ryaml -e '
+            errors = []
+
+            Dir.glob(["**/*.yml", "**/*.yaml"], File::FNM_DOTMATCH).sort.each do |path|
+              next if path.split("/").include?(".git") || !File.file?(path)
+              begin
+                YAML.safe_load_file(path, aliases: true)
+              rescue => e
+                errors << "YAML inválido em #{path}: #{e.message}"
+              end
+            end
+
+            Dir.glob("skills/*/SKILL.md").sort.each do |path|
+              text = File.read(path, encoding: "UTF-8")
+              unless text.start_with?("---\n")
+                errors << "SKILL sem frontmatter YAML: #{path}"
+                next
+              end
+              end_idx = text.index("\n---", 4)
+              if end_idx.nil?
+                errors << "SKILL com frontmatter não fechado: #{path}"
+                next
+              end
+              fm = text[4...end_idx]
+              begin
+                parsed = YAML.safe_load(fm)
+                unless parsed.is_a?(Hash) && parsed["name"].is_a?(String) && !parsed["name"].strip.empty? && parsed["description"].is_a?(String) && !parsed["description"].strip.empty?
+                  errors << "SKILL sem name/description válidos no frontmatter: #{path}"
+                end
+              rescue => e
+                errors << "SKILL frontmatter YAML inválido em #{path}: #{e.message}"
+              end
+            end
+
+            if errors.any?
+              errors.each { |e| puts "::error::#{e}" }
+              exit 1
+            end
+            puts "OK: YAML e frontmatter de SKILL.md válidos!"
+          '
+
+      - name: Validar arquivos <= 1 MB, JSON, TOML e links internos
         shell: bash
         run: |
           set -euo pipefail
@@ -52,36 +97,7 @@ jobs:
               except Exception as exc:
                   errors.append(f"TOML inválido em {p}: {exc}")
 
-          # 4. YAML válido (se PyYAML disponível)
-          try:
-              import yaml
-              for ext in ("*.yml", "*.yaml"):
-                  for p in root.rglob(ext):
-                      if ".git" in p.parts:
-                          continue
-                      try:
-                          yaml.safe_load(p.read_text(encoding="utf-8"))
-                      except Exception as exc:
-                          errors.append(f"YAML inválido em {p}: {exc}")
-          except ImportError:
-              print("Aviso: PyYAML não instalado; pulando parse YAML.")
-
-          # 5. Frontmatter obrigatório em skills/*/SKILL.md
-          for p in (root / "skills").glob("*/SKILL.md"):
-              text = p.read_text(encoding="utf-8")
-              if not text.startswith("---\n"):
-                  errors.append(f"SKILL sem frontmatter YAML: {p}")
-                  continue
-              end = text.find("\n---", 4)
-              if end == -1:
-                  errors.append(f"SKILL com frontmatter não fechado: {p}")
-                  continue
-              fm = text[4:end]
-              for key in ("name:", "description:"):
-                  if key not in fm:
-                      errors.append(f"SKILL sem '{key}' no frontmatter: {p}")
-
-          # 6. Links Markdown relativos (ignorando URLs e âncoras)
+          # 4. Links Markdown relativos (ignorando URLs e âncoras)
           link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
           for p in root.rglob("*.md"):
               if ".git" in p.parts:
@@ -100,5 +116,5 @@ jobs:
               for e in errors:
                   print(f"::error::{e}")
               sys.exit(1)
-          print("OK: Todos os checks do repositório passaram!")
+          print("OK: Todos os checks de tamanho, JSON, TOML e links passaram!")
           PY

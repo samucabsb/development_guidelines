@@ -48,20 +48,22 @@ core/
   04-ia-evals-airflow-mlflow.md            # Determinismo > LLM, AI Gateway, evals, Airflow 3 Assets & MLflow
   05-finops-latencia-e-performance.md      # Corte de custo LLM/API, latência P50/P95/P99, testes de estresse T0–T5
   06-seguranca-privacidade-supplychain.md  # Cibersegurança T0–T5, OWASP Web/LLM, STRIDE, SHA-pins, LGPD, incidentes
-  07-observabilidade-sre-e-docs.md         # Produção (Day 2), OTel, Prometheus, migrations seguras, backup, DORA/SPACE
+  07-producao-sre-e-manutencao.md          # Produção (Day 2), OTel, Prometheus, migrations seguras, backup, DORA/SPACE
   08-documentacao-requisitos-e-diagramas.md # Diátaxis, descoberta/dúvidas, requisitos, Mermaid, Docs-as-Code, anti-drift
   09-testes-qa-e-pre-producao.md           # Pirâmide de testes T0–T5, plano de testes, staging/preview e Go/No-Go
   10-engenharia-de-prompt-e-contexto.md    # Prompt de produção, prefix cache, SHA-256 e Context Engineering p/ agentes
-  11-scorecard-nota-10.md                  # Rubrica 0–10, hard caps e checklist binário exigível por Tier (T0–T5)
+  11-scorecard-nota-10.md                  # Rubrica 0–10, hard caps e checklist Núcleo + Condicionais (T0–T5)
+  12-produto-ux-e-acabamento.md            # Product Craft, 4 estados de UI, design tokens, ACID/locks/idempotência
 prompts/                                   # Prompts prontos (kickoff v2, PR review, audit, FinOps/latência)
 skills/                                    # Skills reutilizáveis (sdd-propose, tdd-implement, bigtech-audit, perf-stress-check)
 templates/
   docs/                                    # descoberta-e-duvidas, plano-de-testes, checklist-release, post-mortem
   specs/                                   # proposal, spec, design, tasks, adr
-  github-workflows/                        # ci-static-t0, ci-python-t2-t3, contratos-revisao (SHAs reais verificados)
+  github-workflows/                        # ci-static-t0, ci-node-ts, ci-python-t2-t3, contratos-revisao (SHAs reais)
+  Dockerfile-python-nonroot / dockerignore-python
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
   pre-commit-config.yaml / pyproject-python-strict.toml / k6-load-test.js
-benchmarks/                                # Aprendizados reais consolidados da auditoria de 13 repositórios
+benchmarks/                                # Aprendizados reais consolidados da auditoria de 13 repositórios (incl. DESAFIO-2)
 ```
 
 ---

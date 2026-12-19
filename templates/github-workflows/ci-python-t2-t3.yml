@@ -33,8 +33,15 @@ jobs:
       - name: Mypy (strict no repositório inteiro)
         run: uv run mypy .
 
-      - name: Testes (TDD)
+      - name: Testes (TDD — estritamente offline)
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
         run: uv run pytest
+
+      # T2+: descomente e ajuste o módulo principal para impedir vazamento de dev-deps em produção:
+      # - name: Smoke check de imports sem dev-deps
+      #   run: uv run --frozen --no-dev python -c "import app"
 
       - name: Auditoria de dependências (pip-audit)
         run: uv run --with pip-audit pip-audit
