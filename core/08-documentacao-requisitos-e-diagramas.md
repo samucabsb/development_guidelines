@@ -25,6 +25,7 @@ Antes de desenhar solução, documente **o problema e as dúvidas reais**:
 - **Requisitos verificáveis:**
   - **Funcionais (RF):** comportamento observável em formato `Dado / Quando / Então` (sem termos vagos como "rápido", "intuitivo" ou "fácil").
   - **Não-funcionais (RNF):** sempre com número mensurável (ex.: `P95 < 250ms`, `LCP < 2,5s`, `WCAG 2.2 AA`, `erro < 1%`, `custo < $0,01/task`).
+- **Classificação epistêmica explícita:** marque claramente em docs e specs o que é **`[Aprovado]`** (requisito fechado), **`[Medido]`** (evidência real com data/commit), **`[Proposta]`** ou **`[Hipótese]`** — nunca misture desejo futuro com fato em produção.
 - **Matriz de Rastreabilidade (T3–T5):** conecte `Requisito (RF/RNF)` → `Spec` → `Módulo/PR` → `Teste` → `Evidência`.
 
 ---

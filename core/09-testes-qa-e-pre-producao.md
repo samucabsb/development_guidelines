@@ -23,6 +23,9 @@
 - **Teste de discriminação contra commit pré-fix (gates críticos):** em bugs graves de segurança/triagem, valide que o novo teste realmente **reprova** a versão anterior ao fix.
 - **Gate BDD / Spec-Driven (T3+):** PR `feat/*` que altera `src/` sem atualizar `specs/` (ou `.feature`) falha no CI (mantém spec viva!).
 - **Lighthouse autenticado (T3+):** rode auditoria de performance/a11y também nas telas **logadas com dados sintéticos**, não só na landing page pública.
+- **JS vanilla sem bundler (T0–T2):** teste lógica de browser com `node --test` ou `quickjs` em vez de pular testes.
+- **E2E Web + Mobile (se houver app):** rode Playwright (Web + Expo Web ou Chromium/WebKit) e `axe-core` no CI.
+- **Piso de cobertura (`fail_under` em T3+):** use meta realista (ex.: `80–89%`) só como proteção contra regressão, nunca como métrica de vaidade.
 - **Teste comportamento, não implementação:** refatorar uma função interna não deve quebrar 20 testes se o resultado observável não mudou.
 - **Nunca mocke o que você está testando:** mocke só fronteira externa (e API paga de LLM!).
 - **Dados sintéticos sempre:** **jamais** use CPF, fatura, áudio, conversa ou documento real de cliente em testes, fixtures ou prints de PR.

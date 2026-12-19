@@ -45,12 +45,13 @@
 ## 4. Supply Chain & Hardening de Infraestrutura
 
 - **GitHub Actions:** pinadas por **SHA completo de 40 caracteres** + comentário de versão (nunca `@main` flutuante!); `permissions: contents: read` global.
+- **Deploy keyless via OIDC (T3+):** prefira autenticação OIDC (Azure/GCP/AWS) em vez de salvar *secrets* de nuvem de longa duração no GitHub.
 - **Trava externa de runner self-hosted (repo público):** se usar runner próprio para deploy, proteja com hook `ACTIONS_RUNNER_HOOK_JOB_STARTED` **fora do repositório** recusando qualquer job que não seja o workflow oficial na branch protegida (anti-RCE via PR de fork).
 - **Digest-pinning de scanners e imagens base:** prefira rodar scanners críticos (ex.: Trivy) via imagem **pinada por `@sha256:...`** em vez de action com tag mutável, e sempre mantenha **exit-code bloqueante** para `CRITICAL` com fix.
 - **Verificação de checksum de modelos/artefatos:** se um Dockerfile baixar `.joblib`/`.onnx`/`.gguf` de release, **valide obrigatoriamente o arquivo `.sha256`** no build (nunca só publique o checksum sem conferi-lo!).
 - **Containers:** usuário não-root (`UID ≥ 1000`), `no-new-privileges:true`, `init: true`, `mem_limit`, `HEALTHCHECK` real, imagens base *slim*/*distroless* (e `.dockerignore` excluindo `eval/`, `tests/`, `docs/` e PDFs brutos!).
 - **Isolamento de OCR/multimodal & anti-OOM:** processe PDFs/imagens não confiáveis em container **air-gapped (`--network none`)** com `BoundedSemaphore` adquirido **antes** de ler o body da requisição (retornando `503 Retry-After` sob saturação).
-- **Borda de rede:** `/docs`, `/redoc` e `/openapi.json` desabilitados fora de dev; CORS explícito (nunca `*` com credenciais); headers `HSTS`, `X-Frame-Options: DENY`, `nosniff`; banco/Redis em rede interna (`internal: true`).
+- **Borda de rede:** `/docs`, `/redoc` e `/openapi.json` desabilitados fora de dev; CORS explícito (nunca `*` com credenciais); headers `HSTS`, `X-Frame-Options: DENY`, `nosniff`; banco/Redis em rede interna (`internal: true`). Para testar microfone/PWA (`getUserMedia`) no celular na LAN, use **Caddy HTTPS com CA local**.
 - **Gate de segurança do site estático / Docs:** bloqueie publicação acidental de `.csv`, `.env`, `.key`, `.pem`, `.pkl`, `.joblib`, `.zip` ou pastas internas no workflow do site/docs.
 - **Exceções de scan documentadas:** todo ignore em `gitleaks`/`trivy`/`pip-audit` exige **ID/CVE, data, justificativa técnica, prazo de revisão e dono**.
 
@@ -58,10 +59,11 @@
 
 ## 5. Autenticação, Privacidade (LGPD) & Resposta a Incidentes
 
-- **Senhas:** **Argon2id** (preferencial), **PBKDF2-HMAC-SHA256** (≥ 600.000 iterações) ou **`scrypt`** (`n=16384, r=8, p=1`), com **rehash automático** no login para formatos antigos.
+- **Senhas & 2FA:** **Argon2id** (preferencial), **PBKDF2-HMAC-SHA256** (≥ 600.000 iterações) ou **`scrypt`** (`n=16384, r=8, p=1`), com **rehash automático** no login para formatos antigos; adicione **2FA/MFA (TOTP)** para contas admin ou ações críticas em T3+.
 - **Tokens & Sessões:** `secrets.token_urlsafe`, salvar só o **hash SHA-256** no banco, comparação `hmac.compare_digest`, cookies `HttpOnly; SameSite=Strict; Secure`.
-- **LGPD / Privacidade by Design:**
-  - Minimização de dados, processamento em memória para casos sensíveis (saúde, voz, violência, documentos), `--no-access-log` quando query strings tiverem contexto sensível e hook de pre-commit bloqueando PDFs/fotos reais.
+- **LGPD / Privacidade by Design & RIPD:**
+  - Minimização de dados, processamento em memória para casos sensíveis (saúde, voz, violência, documentos), `--no-access-log` quando query strings tiverem contexto sensível e hook de pre-commit bloqueando PDFs/fotos reais fora de pastas sintéticas.
+  - Em projetos T3+ com dados sensíveis, mantenha um **RIPD** (*Relatório de Impacto à Proteção de Dados*) atualizado com o runtime real.
   - **Stripper de metadados EXIF/GPS/XMP** (em nível de bytes, sem abrir superfície de `PIL`/`libvips`) antes de enviar foto do usuário a modelos de visão.
   - **Logger por allowlist** protegendo IDs opacos (`X-Request-ID`/UUID) para que regex de telefone/CEP não corrompam a correlação.
   - **Privacidade antes dos portões no Langfuse:** proíba auto-callback que envia mensagem crua antes da triagem de risco; abra o span raiz **sem** o texto do usuário.

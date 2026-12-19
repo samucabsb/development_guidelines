@@ -52,6 +52,7 @@ core/
   08-documentacao-requisitos-e-diagramas.md # Diátaxis, descoberta/dúvidas, requisitos, Mermaid, Docs-as-Code, anti-drift
   09-testes-qa-e-pre-producao.md           # Pirâmide de testes T0–T5, plano de testes, staging/preview e Go/No-Go
   10-engenharia-de-prompt-e-contexto.md    # Prompt de produção, prefix cache, SHA-256 e Context Engineering p/ agentes
+  11-scorecard-nota-10.md                  # Rubrica 0–10, hard caps e checklist binário exigível por Tier (T0–T5)
 prompts/                                   # Prompts prontos (kickoff v2, PR review, audit, FinOps/latência)
 skills/                                    # Skills reutilizáveis (sdd-propose, tdd-implement, bigtech-audit, perf-stress-check)
 templates/

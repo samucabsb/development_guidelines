@@ -54,5 +54,5 @@ Entregue rigorosamente nesta ordem e **PARE antes de escrever código**:
 1. **Diagnóstico, Descoberta & Tier Escolhido (T0–T5):** dúvidas abertas críticas para validar comigo, tamanho real do problema, justificativa do Tier, lista explícita do que **NÃO** será usado agora (com gatilho futuro), escopo `FAZ` vs. `NÃO FAZ` e requisitos (`RF`/`RNF`).
 2. **Arquitetura Enxuta, Stack, Segurança & Custo/Latência:** stack mínima justificada, diagramas **Mermaid** (C4/fluxo), modelo rápido de ameaças (OWASP/STRIDE se T3+), orçamento de latência (`P50`/`P95`/`TTFT`) e plano FinOps + engenharia de prompt (se IA/APIs).
 3. **Árvore de Diretórios (Zero Arquivos Mortos):** apenas pastas/arquivos reais desta fase + `AGENTS.md`, `CLAUDE.md`, `docs/` (Diátaxis) e `SECURITY.md` (se T3+).
-4. **Plano SDD + TDD + Pré-Produção + Teste de Estresse:** critérios de aceite (`Given/When/Then`), plano de testes, ambientes (`local` → `staging` → `prod`), estratégia de carga com stub e tarefas em ciclos `RED → GREEN → REFACTOR`.
+4. **Plano SDD + TDD + Pré-Produção + Teste de Estresse:** critérios de aceite (`Given/When/Then`), plano de testes, ambientes (`local` → `staging` → `prod`), estratégia de carga com stub, tarefas em ciclos `RED → GREEN → REFACTOR` e **checklist binário Nota 10 do Tier escolhido** (incluindo *hard caps* de segurança, doc-drift e bloat).
 ```

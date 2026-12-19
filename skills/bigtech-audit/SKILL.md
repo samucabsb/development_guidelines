@@ -25,4 +25,4 @@ description: Audita um repositório existente com evidências reais (AST/imports
    - Cruzar `README.md`, ADRs, schemas (`pgvector`?) e `docker-compose.yml` (Jaeger/OTel exporter?) contra o que realmente executa em runtime.
 
 ## Saída
-Entregue tabela executiva com nota realista **0–10**, lista de **Pontos Fortes**, **Riscos/Dívidas** (`Crítico`/`Alto`/`Médio`) com `arquivo:linha`, e **Top 5 ações de maior retorno**.
+Entregue tabela executiva com nota realista **0–10** baseada em `core/11-scorecard-nota-10.md` (incluindo *hard caps*), lista de **Pontos Fortes**, **Riscos/Dívidas** (`Crítico`/`Alto`/`Médio`) com `arquivo:linha`, e **Top 5 ações de maior retorno**.

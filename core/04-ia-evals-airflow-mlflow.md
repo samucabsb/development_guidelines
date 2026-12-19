@@ -27,6 +27,9 @@ Centralize **todas** as chamadas a provedores de LLM/embeddings/STT em um único
 - **Abstração de provedor:** trocar OpenAI / Gemini / DeepSeek / Groq / Ollama **nunca** pode tocar em `domain/` ou `application/`.
 - **Resiliência:** timeouts explícitos, retries com *exponential backoff + jitter* apenas para erros transitórios (`429`/`5xx`), *circuit breaker* e *fallback* para modelo secundário.
 - **Fail-Closed Policy:** fora do ambiente local, a API **se recusa a subir** se houver envio de dados para provedor externo sem flags explícitas de consentimento/ZDR (*Zero Data Retention*).
+- **Shadow Mode (T3+):** para ativar roteamento ou agente LLM novo sem risco, use flag de 3 estados (`desligada | sombra | ligada`) — em modo `sombra`, mede acurácia/latência/custo sem alterar a resposta ao usuário.
+- **Servidor MCP (T4+ ou integração entre agentes):** quando expuser ferramentas internas a agentes externos/LLMs, empacote via protocolo **MCP** com menor privilégio, schemas estritos e auditoria de chamadas.
+- **Licença comercial de modelos/datasets:** antes de escolher embedding, reranker ou LLM open-weights, confira a licença (ex.: `MIT`/`Apache-2.0` vs. **`CC BY-NC 4.0`**, que impede uso comercial!).
 
 ---
 

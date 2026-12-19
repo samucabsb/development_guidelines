@@ -28,7 +28,7 @@
   - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status` + **workflow de rollback dedicado** listando as últimas 10 tags publicadas no `$GITHUB_STEP_SUMMARY`.
   - **T4–T5:** *Blue-Green* ou *Canary* (1–5% → 25% → 100%) + **Feature Flags** (desacoplar deploy de lançamento!).
 - **Fan-in obrigatório em CI com filtros:** quando jobs condicionais são pulados por path filter ou fork guard, mantenha um job agregador final (`if: always()`) para que o check obrigatório nunca fique travado como *pending*.
-- **Migrations de banco (*Expand and Contract* em T3+):**
+- **Migrations de banco versionadas (`Alembic` / `Flyway`, padrão *Expand and Contract* em T3+):**
   - **Nunca** renomeie ou apague uma coluna/tabela em uso num único deploy!
   - **Passo 1 (Expand):** adicione a nova coluna/tabela compatível com o código antigo.
   - **Passo 2 (Migrate):** faça backfill e passe o código novo a ler/escrever nela.

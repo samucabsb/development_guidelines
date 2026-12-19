@@ -35,3 +35,10 @@ repos:
   #       language: system
   #       pass_filenames: false
   #       types: [python]
+  #     # Privacidade LGPD: bloqueie PDFs/imagens reais fora de docs/assets/ e dados/sinteticos/
+  #     - id: bloquear-binarios-reais
+  #       name: Bloquear PDF e imagens fora de pastas sintéticas
+  #       entry: python3 -c "import sys; sys.exit('Use apenas dados sintéticos/docs/assets: ' + ', '.join(sys.argv[1:]))"
+  #       language: system
+  #       files: '(?i)\.(pdf|jpe?g|png|heic|heif|webp|bmp|tiff?)$'
+  #       exclude: '^(docs/assets/|dados/.*sintetic|data/.*sintetic)'

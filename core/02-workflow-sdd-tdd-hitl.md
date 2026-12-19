@@ -58,8 +58,9 @@ Nenhuma Big Tech faz *merge* automático de código gerado por IA direto para pr
    - Opcionalmente, um prompt de revisão automatizada (`prompts/pr-review-bigtech.md`) aponta *code smells*, bugs sutis e *doc drift*.
 2. **Camada 2 — Revisão Humana (*Human-in-the-Loop*):**
    - Quem abriu o PR é **100% responsável por cada linha** — inclusive as escritas pela IA.
+   - Use **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`) e vincule branch ↔ issue (em T3+, valide com `conventional-pre-commit` / workflow de convenções).
+   - Mantenha **`CODEOWNERS`** (T3+) e exija revisão humana explícita no **exact `HEAD` commit** para contratos congelados (`templates/github-workflows/contratos-revisao.yml`).
    - Cheque o que IAs mais erram fora do diff: **regras de negócio, fronteiras de autorização, privacidade/LGPD, custo/latência, impacto em contratos e coerência com o `README.md`/ADRs**.
-   - **Contratos congelados (T3+/T4+):** mudanças em `packages/contratos/` ou schemas públicos exigem revisão humana explícita no **exact `HEAD` commit** (template `templates/github-workflows/contratos-revisao.yml`).
 
 ---
 
