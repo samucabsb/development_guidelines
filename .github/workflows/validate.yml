@@ -1,0 +1,104 @@
+# Dogfooding: CI ultraleve proporcional a um repositório T0/T1 de guidelines e templates.
+name: Validate Guidelines
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validar estrutura, sintaxe, links e tamanho
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validar arquivos <= 1 MB, JSON, TOML, YAML, SKILL.md e links internos
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, sys, tomllib
+
+          root = pathlib.Path(".")
+          errors = []
+
+          # 1. Anti-bloat: nenhum arquivo > 1 MB
+          for p in root.rglob("*"):
+              if ".git" in p.parts or not p.is_file():
+                  continue
+              if p.stat().st_size > 1_048_576:
+                  errors.append(f"BLOAT: {p} excede 1 MB ({p.stat().st_size} bytes)")
+
+          # 2. JSON válido
+          for p in root.rglob("*.json"):
+              if ".git" in p.parts:
+                  continue
+              try:
+                  json.loads(p.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"JSON inválido em {p}: {exc}")
+
+          # 3. TOML válido
+          for p in root.rglob("*.toml"):
+              if ".git" in p.parts:
+                  continue
+              try:
+                  tomllib.loads(p.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"TOML inválido em {p}: {exc}")
+
+          # 4. YAML válido (se PyYAML disponível)
+          try:
+              import yaml
+              for ext in ("*.yml", "*.yaml"):
+                  for p in root.rglob(ext):
+                      if ".git" in p.parts:
+                          continue
+                      try:
+                          yaml.safe_load(p.read_text(encoding="utf-8"))
+                      except Exception as exc:
+                          errors.append(f"YAML inválido em {p}: {exc}")
+          except ImportError:
+              print("Aviso: PyYAML não instalado; pulando parse YAML.")
+
+          # 5. Frontmatter obrigatório em skills/*/SKILL.md
+          for p in (root / "skills").glob("*/SKILL.md"):
+              text = p.read_text(encoding="utf-8")
+              if not text.startswith("---\n"):
+                  errors.append(f"SKILL sem frontmatter YAML: {p}")
+                  continue
+              end = text.find("\n---", 4)
+              if end == -1:
+                  errors.append(f"SKILL com frontmatter não fechado: {p}")
+                  continue
+              fm = text[4:end]
+              for key in ("name:", "description:"):
+                  if key not in fm:
+                      errors.append(f"SKILL sem '{key}' no frontmatter: {p}")
+
+          # 6. Links Markdown relativos (ignorando URLs e âncoras)
+          link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
+          for p in root.rglob("*.md"):
+              if ".git" in p.parts:
+                  continue
+              text = p.read_text(encoding="utf-8")
+              # remove fenced code blocks para não validar exemplos
+              text = re.sub(r"```.*?```", "", text, flags=re.S)
+              for target in link_re.findall(text):
+                  if target.startswith(("http://", "https://", "mailto:", "file://")):
+                      continue
+                  resolved = (p.parent / target).resolve()
+                  if not resolved.exists():
+                      errors.append(f"LINK QUEBRADO em {p}: {target}")
+
+          if errors:
+              for e in errors:
+                  print(f"::error::{e}")
+              sys.exit(1)
+          print("OK: Todos os checks do repositório passaram!")
+          PY

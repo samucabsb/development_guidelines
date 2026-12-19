@@ -1,0 +1,72 @@
+# Template de pyproject.toml estrito para projetos Python (T1–T5) com uv.
+# Ajuste nomes, versão do Python e contratos do import-linter conforme o Tier.
+
+[project]
+name = "meu-projeto"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  # Apenas dependências de RUNTIME aqui!
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.15",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  # T3+: descomente para fitness functions de arquitetura:
+  # "import-linter>=2.1",
+]
+# Separe grupos pesados para não inflar a imagem de produção!
+# evals = ["ragas>=0.4"]
+# coleta = ["httpx>=0.28"]
+# docs = ["mkdocs-material>=9.5,<10"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+  "E",      # pycodestyle errors
+  "F",      # pyflakes (inclui F401 imports mortos e F841 variáveis mortas)
+  "I",      # isort
+  "B",      # bugbear
+  "UP",     # pyupgrade
+  "SIM",    # simplify
+  "PERF",   # anti-padrões de performance
+  "ASYNC",  # boas práticas async/await
+  "S110",   # proíbe try/except/pass silencioso
+  "BLE001", # alerta except Exception amplo
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["BLE001"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+# Habilite se usar Pydantic v2:
+# plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+# T3+: descomente e configure fronteiras reais de Clean Architecture:
+# [tool.importlinter]
+# root_package = "app"
+#
+# [[tool.importlinter.contracts]]
+# name = "Clean Architecture layers"
+# type = "layers"
+# layers = [
+#   "app.api",
+#   "app.infrastructure",
+#   "app.application",
+#   "app.domain",
+# ]

@@ -1,0 +1,86 @@
+# 04 — Engenharia de IA, Evals, Airflow 3 & MLflow
+
+> **Princípio de Ouro:** IA em produção é **engenharia de sistemas primeiro**, modelo segundo. Resolva com código determinístico tudo que código determinístico resolve melhor — e use Airflow 3 e MLflow **apenas quando o Tier/gatilho justificar**.
+
+---
+
+## 1. Determinismo Antes de Probabilismo
+
+**NUNCA use LLM para:**
+- Cálculos financeiros, impostos, médias, datas, distâncias ou conversões;
+- Validação de schema, regras binárias de elegibilidade ou conferência de listas fechadas;
+- Autenticação, autorização, roteamento de estado determinístico ou filtros SQL/exatos;
+- Extração que uma regex/parser estruturado resolve com 100% de precisão.
+
+**Use LLM estritamente onde há valor cognitivo real:**
+- Interpretação semântica de linguagem natural ambígua;
+- Classificação/roteamento com casos abertos (com saída estruturada + fallback determinístico);
+- Síntese/explicação fundamentada em evidências recuperadas (*groundedness*);
+- Extração de texto não-estruturado complexo (PDF escaneado/foto), sempre seguida de validação determinística e confirmação humana quando crítico.
+
+---
+
+## 2. AI Gateway & Contratos de Saída (T3+)
+
+Centralize **todas** as chamadas a provedores de LLM/embeddings/STT em um único adaptador na camada de infraestrutura (ex.: `LiteLLM` ou gateway próprio sobre `httpx.AsyncClient` com pool):
+- **Structured Outputs:** valide toda resposta com schema estrito (Pydantic / JSON Schema / Zod). Saída inválida → retry curto com erro de validação ou fallback determinístico.
+- **Abstração de provedor:** trocar OpenAI / Gemini / DeepSeek / Groq / Ollama **nunca** pode tocar em `domain/` ou `application/`.
+- **Resiliência:** timeouts explícitos, retries com *exponential backoff + jitter* apenas para erros transitórios (`429`/`5xx`), *circuit breaker* e *fallback* para modelo secundário.
+- **Fail-Closed Policy:** fora do ambiente local, a API **se recusa a subir** se houver envio de dados para provedor externo sem flags explícitas de consentimento/ZDR (*Zero Data Retention*).
+
+---
+
+## 3. Evals Contínuos & Integridade Científica (T3+)
+
+*Zero "prompt engineering no escuro".*
+- **Ambiente isolado:** coloque `evals/` com `uv.lock` próprio (ex.: `ragas`, `deepeval`) para não inflar a imagem de produção.
+- **Golden Dataset versionado:** com perguntas reais/sintéticas representativas, casos de borda, casos adversariais (*prompt injection*, PII, fora de escopo) e **hash SHA-256** de proveniência.
+- **Métricas objetivas (RAG/Agentes):**
+  - *Faithfulness / Groundedness* (anti-alucinação);
+  - *Context Recall* e *Context Precision* (recuperação — avalie **separado** da geração!);
+  - *Structured Output Valid Rate* (100% ou próximo);
+  - *Safety / Guardrail Block Rate* e *False Positive Rate*;
+  - **Custo médio por tarefa (`USD/task`) e latência (`TTFT`, `P50`, `P95`).**
+- **Versão congelada (`versao_congelada.json`):** trave modelo, `temperature`, `seed`, versão do índice e hashes SHA-256 dos prompts.
+- **Honestidade científica:** **nunca** esconda, edite ou apague um relatório de eval reprovado. Preserve a evidência histórica e documente por que o candidato falhou.
+- **CI separado:** `ci.yml` (rápido, determinístico, sem custo de API) separado de `eval.yml` (manual/noturno ou quando prompt/chunking/modelo muda).
+
+---
+
+## 4. Quando Usar Apache Airflow 3 (e Quando NÃO Usar)
+
+| Situação | Use |
+|---|---|
+| 1 script simples rodando 1×/dia (ex.: sync de um JSON) | Cron ou GitHub Actions `schedule` (**NÃO** suba Airflow!) |
+| ≥ 2 pipelines recorrentes com dependências, backfill, alertas, SLA ou reprocessamento (T4+) | **Apache Airflow 3** |
+
+Quando adotar **Apache Airflow 3**:
+- Use **Asset-driven scheduling** (`schedule=(Asset(...) | Asset(...))`) para encadear ingestão → chunking/índice → eval → monitoramento;
+- Separe a DAG (fino arquivo de orquestração) da lógica de negócio testável em Python puro;
+- `TaskFlow API`, `catchup=False` (salvo backfill explícito), retries com backoff exponencial, timeouts e `on_failure_callback`;
+- Validação automática de DAGs no CI (`checar_dags.py` garantindo zero erro de import e ciclos);
+- **Data Quality Gate:** valide schema, nulidade, contagem mínima e drift (ex.: Pandera / Great Expectations / dbt tests) antes de promover dados ou índices;
+- **Proibido** credencial `admin:admin` hardcoded ou `_PIP_ADDITIONAL_REQUIREMENTS` instalando libs em runtime no Compose.
+
+---
+
+## 5. Quando Usar MLflow (e Quando NÃO Usar)
+
+| Situação | Use |
+|---|---|
+| App T0–T2 sem experimentos de modelo/chunking/prompt | Manifestos em Git + `versao_congelada.json` (**NÃO** suba MLflow!) |
+| Comparação recorrente de hiperparâmetros, embeddings, prompts, rerankers ou modelos próprios (T3+/T4+) | **MLflow** (Tracking + Model Registry) |
+
+Quando adotar **MLflow**:
+- Registre **sempre**: commit SHA, versão/hash do dataset, parâmetros, versão do prompt, métricas de qualidade, **custo e latência**;
+- Use aliases claros no Registry (`candidate`, `staging`, `production`, `archived`) e **alerta de idade do modelo** (ex.: > 90 dias sem reavaliação);
+- Em produção/T4+, use **PostgreSQL** como backend store (não SQLite solto);
+- **Nunca** polua métricas de tracking com runs sintéticos/fake de teste automatizado.
+
+---
+
+## 6. Versionamento Universal de Dados e Artefatos
+
+- **Regra de ouro do Git:** dados brutos/grandes, embeddings (`> 1–2 MB`), `.parquet`, `.csv.gz`, `.zip` de relatórios e vídeos `.mp4`/`.webm` **NUNCA** entram no Git comum. Use **DVC / Object Storage (S3/R2/GCS)** ou GitHub Releases.
+- Camadas canônicas: `data/raw/` (imutável) → `data/staging/` → `data/processed/` → `data/manifests/` (YAML/JSON **versionado no Git** com origem, data, contagem de linhas e **SHA-256**).
+- Modelos HuggingFace/externos sempre pinados por **revision SHA exato** (evita surpresas de atualização silenciosa e download duplicado).

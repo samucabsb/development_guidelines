@@ -1,0 +1,62 @@
+# Development Guidelines — Engenharia Nível Big Tech com IA (T0 → T5)
+
+Sistema modular de **diretrizes, prompts, skills e templates** para desenvolver com inteligência artificial no mesmo padrão de engenharia de **Google, Microsoft, Meta, Apple, Nubank, iFood e Mercado Livre** — **sem over-engineering**.
+
+> **Filosofia central:** Uma página HTML simples impecável é melhor do que um site simples entupido de React, Docker, Airflow e Kubernetes. Escolha o **menor Tier (T0–T5)** que resolve a dor real, otimize **custo e latência** desde o início e cerque a IA de **guardrails determinísticos** (**SDD → TDD → Revisão Humana**).
+
+---
+
+## Qual Tier é o Seu Projeto? (Comece Aqui)
+
+| Tier | Projeto | Ferramentas Mínimas |
+|---|---|---|
+| **T0** | HTML/CSS/JS estático, landing page, portfólio | Sem build desnecessário, WCAG 2.2 AA, CSP/SRI, Lighthouse ≥ 95 |
+| **T1** | Script, CLI, automação, protótipo | `uv.lock` (ou `package-lock.json`), TDD, lint/tipos, `gitleaks` |
+| **T2** | App Web / API enxuta (MVP real) | 1 backend + 1 banco (SQLite WAL/Postgres), Docker non-root, `/health`, smoke load test |
+| **T3** | Produto em produção / SaaS / App com IA | Monólito modular acíclico, auth forte, AI Gateway, FinOps, `evals/`, OTel + `/metrics`, `k6` load/spike |
+| **T4** | Plataforma de dados, ML & multi-serviço | Tudo do T3 + **Airflow 3 Assets**, **MLflow**, DVC, Outbox+Fila, `promtool`, soak test, IaC |
+| **T5** | Alta escala / Big Tech | Tudo do T4 + Kubernetes (com ADR!), GitOps, Kafka, Canary/Feature Flags, Chaos, DORA/SPACE |
+
+Detalhes completos e gatilhos de promoção: [`core/01-tiers-e-anti-overengineering.md`](core/01-tiers-e-anti-overengineering.md).
+
+---
+
+## Quickstart em 5 Minutos
+
+1. **Iniciando projeto novo:** cole [`prompts/master-kickoff.md`](prompts/master-kickoff.md) no seu agente de IA + descreva a ideia. Ele vai classificar o Tier (T0–T5), cortar excessos, planejar custo/latência e **parar na spec (SDD)** antes de codar.
+2. **Copie os arquivos-base do repositório:**
+   - [`templates/AGENTS.md.template`](templates/AGENTS.md.template) → `AGENTS.md`
+   - [`templates/CLAUDE.md.template`](templates/CLAUDE.md.template) → `CLAUDE.md`
+   - [`templates/pre-commit-config.yaml`](templates/pre-commit-config.yaml) → `.pre-commit-config.yaml`
+   - Conforme o Tier: `templates/pyproject-python-strict.toml`, `templates/github-workflows/*`, `templates/k6-load-test.js`, `templates/specs/*`.
+3. **Use o loop da engenharia com IA:**
+   - Planejar: [`skills/sdd-propose/SKILL.md`](skills/sdd-propose/SKILL.md)
+   - Implementar (`RED → GREEN → REFACTOR`): [`skills/tdd-implement/SKILL.md`](skills/tdd-implement/SKILL.md)
+   - Revisar pré-PR: [`prompts/pr-review-bigtech.md`](prompts/pr-review-bigtech.md)
+   - Auditar repo existente: [`skills/bigtech-audit/SKILL.md`](skills/bigtech-audit/SKILL.md)
+   - Otimizar custo/latência e testar estresse: [`skills/perf-stress-check/SKILL.md`](skills/perf-stress-check/SKILL.md) + [`prompts/optimize-cost-latency.md`](prompts/optimize-cost-latency.md)
+
+---
+
+## Mapa do Repositório
+
+```text
+core/
+  01-tiers-e-anti-overengineering.md    # T0→T5, Orçamento de Complexidade e regra "Prove que Precisa"
+  02-workflow-sdd-tdd-hitl.md           # SDD -> TDD (RED/GREEN/REFACTOR) -> Revisão Humana + git worktree
+  03-arquitetura-codigo-limpo.md        # Clean Arch proporcional, fitness functions, LOC caps, zero código morto
+  04-ia-evals-airflow-mlflow.md         # Determinismo > LLM, AI Gateway, evals, Airflow 3 Assets & MLflow
+  05-finops-latencia-e-performance.md   # Corte de custo LLM/API, latência P50/P95/P99, testes de estresse T0–T5
+  06-seguranca-privacidade-supplychain.md # AppSec, SHA-pins, fail-closed LLM, LGPD, prompt injection
+  07-observabilidade-sre-e-docs.md      # OTel, Prometheus, promtool, DORA/SPACE, anti-doc-drift e anti-bloat
+prompts/                                # Prompts prontos (kickoff v2, PR review, audit, FinOps/latência)
+skills/                                 # Skills reutilizáveis (sdd-propose, tdd-implement, bigtech-audit, perf-stress-check)
+templates/                              # AGENTS, CLAUDE, pre-commit, pyproject, k6, workflows CI e specs SDD
+benchmarks/                             # Aprendizados reais consolidados da auditoria de 8 repositórios
+```
+
+---
+
+## Dogfooding (Aplicando as Próprias Regras Aqui)
+
+Este repositório é **T0/T1** (documentação, prompts, skills e templates). Por isso ele **não** tem Docker, Airflow, banco de dados nem `node_modules` — apenas um workflow ultraleve (`.github/workflows/validate.yml`, Actions pinadas por SHA) que valida JSON, YAML, TOML, frontmatter de skills, links internos e tamanho máximo de arquivos (≤ 1 MB).

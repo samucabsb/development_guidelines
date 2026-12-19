@@ -1,0 +1,40 @@
+# Prompt de Code Review em Duas Camadas (Pré-PR / Big Tech Standard)
+
+> Use antes de abrir ou aprovar um Pull Request. Ele complementa o CI automático procurando o que linters normalmente não pegam: **vazamento de arquitetura, desperdício de custo/latência, bugs sutis, doc drift e código morto**.
+
+```markdown
+Faça uma revisão técnica rigorosa do diff atual (ou da branch atual vs. `main`) como **Engenheiro Principal** antes do merge.
+
+Seja direto, objetivo e cite **arquivo:linha** para cada achado. Não elogie à toa; foque em riscos reais.
+
+## Checklist de Auditoria
+1. **Escopo & Over-Engineering:**
+   - Há alguma dependência, abstração, arquivo ou camada nova que **não** se justifica pelo Tier do projeto?
+   - O diff passou de ~400 linhas úteis sem necessidade (deveria ser quebrado em PRs menores)?
+2. **SDD & TDD:**
+   - Todos os critérios de aceite estão cobertos por testes que realmente falhariam se a lógica quebrasse (incluindo edge cases: vazio, nulo, timeout, erro externo, permissão negada)?
+   - Há algum mock que está escondendo o próprio comportamento testado?
+3. **Arquitetura & Código Morto:**
+   - Algum vazamento de camada (`domain`/`application` importando `infrastructure` ou repo concreto)?
+   - Código de demo/teste/`TestClient` vazou para dentro de produção?
+   - Algum arquivo/função/rota/configuração legado ficou órfão (*split-brain*)?
+   - Algum arquivo virou God Module (UI >250 LOC, rota >400 LOC, serviço >500 LOC) ou `__init__.py` recebeu lógica?
+4. **Custo & Latência:**
+   - Alguma chamada a LLM/API paga poderia ser código determinístico, cache exato ou modelo menor?
+   - Há I/O em loop (N+1 SQL/HTTP), leitura de arquivo do disco por request, `urllib` síncrono sem pool, chamadas independentes rodando em série em vez de paralelo, ou ausência de timeout/`max_tokens`?
+   - O system prompt mantém prefixo estático para *prompt caching*?
+   - Algum asset pesado (>200 KB imagem ou >1 MB arquivo) está entrando no Git?
+5. **Segurança, Privacidade & Resiliência:**
+   - Há segredo, token, PII em log, SQL por f-string, CORS `*` com credenciais, `except Exception: pass`, `/docs` exposto em prod, ou falta de sanitização de input/prompt injection?
+   - Novas GitHub Actions / imagens / modelos externos estão pinados por SHA/digest?
+6. **Doc Drift:**
+   - `README.md`, `AGENTS.md`, ADRs, `openapi.d.ts` ou artefatos derivados ficaram desatualizados após esta mudança?
+
+## Formato de Saída
+Classifique cada achado em:
+- **BLOQUEANTE** (corrigir antes do merge)
+- **IMPORTANTE** (deve corrigir ou criar issue com dono)
+- **OPCIONAL / NIT** (melhoria simples)
+
+Termine com um veredito claro: `APROVAR`, `APROVAR COM RESSALVAS` ou `BLOQUEAR`.
+```
