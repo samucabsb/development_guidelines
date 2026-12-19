@@ -25,9 +25,10 @@
 - **Versionamento:** Trunk-Based Development, PRs atômicos (≤ 400 linhas úteis), **SemVer** (`MAJOR.MINOR.PATCH`) + tags imutáveis (`sha-<commit>` + `vX.Y.Z`).
 - **Estratégia proporcional ao risco:**
   - **T0–T2:** deploy atômico + smoke test + rollback imediato para tag anterior.
-  - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status`.
+  - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status` + **workflow de rollback dedicado** listando as últimas 10 tags publicadas no `$GITHUB_STEP_SUMMARY`.
   - **T4–T5:** *Blue-Green* ou *Canary* (1–5% → 25% → 100%) + **Feature Flags** (desacoplar deploy de lançamento!).
-- **Migrations de banco (*Expand and Contract* em T3+):**
+- **Fan-in obrigatório em CI com filtros:** quando jobs condicionais são pulados por path filter ou fork guard, mantenha um job agregador final (`if: always()`) para que o check obrigatório nunca fique travado como *pending*.
+- **Migrations de banco versionadas (`Alembic` / `Flyway`, padrão *Expand and Contract* em T3+):**
   - **Nunca** renomeie ou apague uma coluna/tabela em uso num único deploy!
   - **Passo 1 (Expand):** adicione a nova coluna/tabela compatível com o código antigo.
   - **Passo 2 (Migrate):** faça backfill e passe o código novo a ler/escrever nela.
@@ -41,7 +42,8 @@
 |---|---|---|
 | **Atualização de dependências** | Semanal / quinzenal | **Dependabot / Renovate** agrupando patches (com CI verde antes do merge) |
 | **Scan de vulnerabilidades (SCA/Container)** | Semanal (cron CI) | `pip-audit`, `npm audit`, `trivy` |
-| **Backup & Restore TESTADO** | Backup diário; **restore testado mensal** (T3+) | Backup que nunca foi restaurado **não é backup**; documente RPO/RTO |
+| **Backup & Restore TESTADO** | Backup diário; **drill no CI** ou mensal (T3+) | `pg_dump` → `sha256sum -c` → restaurar em banco descartável e validar linha-sonda! Documente RPO/RTO |
+| **Watchdog operacional/financeiro (`vigia`)** | Contínuo (T3+) | Sidecar leve monitorando disco/CPU/API e **saldo de API LLM**, alertando só em mudança de estado |
 | **Limpeza de dívida & código morto** | Mensal / por sprint | `vulture` / `knip`, remover feature flags antigas e código depreciado (*sunset*) |
 | **Reavaliação de modelos/prompts (IA)** | Mensal / trimestral | Alerta de idade > 90 dias, re-run no Golden Set, comparar custo vs. novos modelos |
 | **Revisão de custos (FinOps)** | Mensal | Checar `USD/task`, `cache_hit_ratio`, containers ociosos e bancos superdimensionados |
