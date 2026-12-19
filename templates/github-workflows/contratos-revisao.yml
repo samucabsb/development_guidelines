@@ -1,0 +1,85 @@
+# Gate de revisão dupla humana no exato HEAD commit para mudanças em contratos congelados (T3–T5).
+# Inspirado diretamente no padrão do repositório Fatura Aberta.
+name: Aprovações de Contratos
+
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: contratos-revisao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  contratos-aprovacoes:
+    name: Exigir 2 aprovações humanas em contratos
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+      CONTRACT_PREFIX: "packages/contratos/"
+    steps:
+      - name: Validar aprovações humanas no HEAD atual
+        shell: bash
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+          FILES_JSON="$(gh api --paginate --slurp "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100")"
+          REVIEWS_JSON="$(gh api --paginate --slurp "repos/${REPOSITORY}/pulls/${PR_NUMBER}/reviews?per_page=100")"
+          export HEAD_SHA FILES_JSON REVIEWS_JSON
+
+          python3 - <<'PY'
+          import json, os, sys
+
+          def flatten(val):
+              out = []
+              for item in val if isinstance(val, list) else []:
+                  out.extend(item if isinstance(item, list) else [item])
+              return out
+
+          prefix = os.environ["CONTRACT_PREFIX"]
+          files = flatten(json.loads(os.environ["FILES_JSON"]))
+          changed = any(
+              str(f.get("filename", "")).startswith(prefix)
+              or str(f.get("previous_filename", "")).startswith(prefix)
+              for f in files
+          )
+          if not changed:
+              print(f"Nenhuma alteração em {prefix}.")
+              sys.exit(0)
+
+          author = os.environ["PR_AUTHOR"].lower()
+          head_sha = os.environ["HEAD_SHA"]
+          latest = {}
+          for r in flatten(json.loads(os.environ["REVIEWS_JSON"])):
+              u = r.get("user") or {}
+              login = (u.get("login") or "").lower()
+              ts = r.get("submitted_at")
+              if not login or not ts or login == author:
+                  continue
+              if u.get("type") == "Bot" or login.endswith("[bot]"):
+                  continue
+              if login not in latest or ts >= latest[login]["submitted_at"]:
+                  latest[login] = r
+
+          approved = {
+              login
+              for login, r in latest.items()
+              if r.get("state") == "APPROVED"
+              and r.get("commit_id") == head_sha
+              and not r.get("dismissed_at")
+          }
+          if len(approved) < 2:
+              print(
+                  f"::error::Mudanças em {prefix} exigem 2 aprovações humanas distintas no HEAD atual "
+                  f"(encontradas: {len(approved)})."
+              )
+              sys.exit(1)
+          print(f"OK: {len(approved)} aprovações válidas no HEAD.")
+          PY

@@ -1,0 +1,51 @@
+# Template CI ultraleve para projetos T0 (HTML/CSS/JS puro — sem Docker, sem over-engineering).
+name: CI Static (T0)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-quality:
+    name: Tamanho, Higiene & Integridade HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Bloquear arquivos > 1 MB (anti-Git-bloat)
+        shell: bash
+        run: |
+          set -euo pipefail
+          LARGE="$(find . -path './.git' -prune -o -type f -size +1M -print)"
+          if [ -n "$LARGE" ]; then
+            echo "::error::Arquivos maiores que 1 MB encontrados:"
+            echo "$LARGE"
+            exit 1
+          fi
+
+      - name: Checar CDN sem SRI (integrity) em HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+          bad = []
+          for html in pathlib.Path(".").rglob("*.html"):
+              if ".git" in html.parts:
+                  continue
+              text = html.read_text(encoding="utf-8", errors="ignore")
+              for m in re.finditer(r'<(?:script|link)\b[^>]+(?:src|href)="https://[^"]+"[^>]*>', text, re.I):
+                  tag = m.group(0)
+                  if "stylesheet" in tag.lower() or tag.lower().startswith("<script"):
+                      if "integrity=" not in tag.lower():
+                          bad.append(f"{html}: {tag[:120]}")
+          if bad:
+              print("::warning::Recursos CDN sem integrity (SRI):")
+              for item in bad:
+                  print(" -", item)
+          PY

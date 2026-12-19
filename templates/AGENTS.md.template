@@ -1,0 +1,15 @@
+# AGENTS.md
+
+- **Projeto:** `<NOME_DO_PROJETO>` — <1 frase do problema que resolve>
+- **Tier atual:** `T<0|1|2|3|4|5>` *(consulte o critério de promoção antes de adicionar ferramentas)*
+- **Comandos principais:**
+  - Setup: `<ex.: uv sync --all-groups>`
+  - Check completo: `<ex.: uv run ruff check . && uv run mypy . && uv run pytest>`
+  - Teste de performance: `<ex.: k6 run -e PROFILE=smoke tests/perf/k6-load-test.js>`
+
+## Regras inegociáveis
+1. **Sem over-engineering:** não adicione biblioteca, serviço ou abstração sem dor atual comprovada.
+2. **SDD → TDD → HITL:** planeje spec + critérios de aceite (`Given/When/Then`) e aguarde aprovação antes de codar. Implemente em `RED → GREEN → REFACTOR`.
+3. **Zero código morto & zero doc drift:** apague legado no mesmo PR; atualize `README.md`/ADR se mudar comportamento, comando ou contrato.
+4. **Higiene & segurança:** zero `except Exception: pass`, zero segredo/PII em código ou logs, lockfile único, nenhum arquivo > 1 MB no Git.
+5. **Custo & latência (se houver IA/APIs):** determinístico antes de LLM; cache/routing/`max_tokens`/timeouts explícitos; nunca rode stress test contra API paga.

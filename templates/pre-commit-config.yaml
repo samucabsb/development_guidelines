@@ -1,0 +1,37 @@
+# Template de pre-commit (T1–T5) — ajuste conforme a linguagem/Tier do projeto.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  # Habilite para projetos Python (T1–T5):
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  # Opcional (T2–T5): descomente se usar uv + mypy --strict no repo inteiro.
+  # - repo: local
+  #   hooks:
+  #     - id: mypy
+  #       name: mypy (strict, repositorio inteiro)
+  #       entry: uv run mypy
+  #       language: system
+  #       pass_filenames: false
+  #       types: [python]

@@ -1,0 +1,6 @@
+@AGENTS.md
+
+## Específico para Claude Code
+- **Sessões paralelas que alteram código:** use uma `git worktree` por tarefa para evitar sobrescrever arquivos entre sessões.
+- **APIs/frameworks recentes:** antes de usar uma API nova (ex.: Next.js 16, Airflow 3, Pydantic v2, Zod v4), confira a documentação instalada localmente ou oficial.
+- **Regras locais por pasta:** se uma subpasta ganhar convenções próprias (ex.: `apps/web/`, `src/rag/`), crie um `CLAUDE.md` curto dentro dela — ele só é carregado quando o trabalho acontece ali.
