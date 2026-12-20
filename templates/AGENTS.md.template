@@ -9,7 +9,7 @@
 
 ## Regras inegociáveis
 1. **Sem over-engineering:** não adicione biblioteca, serviço ou abstração sem dor atual comprovada.
-2. **SDD → TDD → HITL:** planeje spec + critérios de aceite (`Given/When/Then`) e aguarde aprovação antes de codar. Implemente em `RED → GREEN → REFACTOR`.
-3. **Zero código morto & zero doc drift:** apague legado no mesmo PR; atualize `README.md`/ADR se mudar comportamento, comando ou contrato.
+2. **SDD → TDD → HITL (zero push direto na `main`):** planeje spec + critérios de aceite (`Given/When/Then`) e aguarde aprovação antes de codar. Implemente em `RED → GREEN → REFACTOR` e abra branch + PR para revisão humana após o commit inicial.
+3. **Zero código morto, zero doc drift & zero *checklist theater*:** apague legado no mesmo PR; não crie `prompt.md`/manifesto/SDK sem uso real nem declare controle ausente no CI; atualize `README.md`/ADR no mesmo PR.
 4. **Higiene & segurança:** zero `except Exception: pass`, zero segredo/PII em código ou logs, lockfile único, nenhum arquivo > 1 MB no Git.
 5. **Custo & latência (se houver IA/APIs):** determinístico antes de LLM; cache/routing/`max_tokens`/timeouts explícitos; nunca rode stress test contra API paga.

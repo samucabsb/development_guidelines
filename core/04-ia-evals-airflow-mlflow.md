@@ -37,14 +37,15 @@ Centralize **todas** as chamadas a provedores de LLM/embeddings/STT em um único
 
 *Zero "prompt engineering no escuro".*
 - **Ambiente isolado:** coloque `evals/` com `uv.lock` próprio (ex.: `ragas`, `deepeval`) para não inflar a imagem de produção.
-- **Golden Dataset versionado:** com perguntas reais/sintéticas representativas, casos de borda, casos adversariais (*prompt injection*, PII, fora de escopo) e **hash SHA-256** de proveniência.
+- **Golden Dataset versionado:** com perguntas reais/sintéticas representativas, casos de borda, casos adversariais (*prompt injection*, PII, fora de escopo), **frases com negação** (ex.: *"não será exigido fiador"* — anti-falso-positivo) e **hash SHA-256** de proveniência.
+- **Integridade do Corpus RAG (Legislação / Documentos):** valide a **URL compilada/vigente** (nunca texto revogado/tachado), proíba truncamento `[...]` e ruído de títulos de seção no meio do trecho, preserve tokens curtos relevantes na busca lexical (ex.: `"art 4"`, `"art 17"`) e valide se todo `citacao_id` retornado pela IA existe literalmente em `<evidencias_legais>`.
 - **Métricas objetivas (RAG/Agentes):**
   - *Faithfulness / Groundedness* (anti-alucinação);
   - *Context Recall* e *Context Precision* (recuperação — avalie **separado** da geração!);
   - *Structured Output Valid Rate* (100% ou próximo);
   - *Safety / Guardrail Block Rate* e *False Positive Rate*;
   - **Custo médio por tarefa (`USD/task`) e latência (`TTFT`, `P50`, `P95`).**
-- **Versão congelada (`versao_congelada.json`):** trave modelo, `temperature`, `seed`, versão do índice e hashes SHA-256 dos prompts.
+- **Versão congelada (`versao_congelada.json`):** trave modelo, `temperature`, `seed`, versão do índice e hashes SHA-256 dos prompts — **com verificação automática no `lifespan`/CI** (proibido criar manifesto nunca validado!).
 - **Lock criptográfico de Holdouts (`holdouts.sha256.json`):** proteja o split de teste com teste automatizado de checksum; qualquer alteração no holdout exige atualização consciente no mesmo PR.
 - **Regra Anti-Leakage / Anti-Gaming (para humanos e agentes de IA):** proíba o agente de ler o split de teste para ajustar prompts e proíba alterar metas/dados para "o número fechar".
 - **Catraca `falha_conhecida` + `piso_conhecido`:** limitações conhecidas viram aviso (evita CI vermelho eterno que mascara regressões novas), mas **voltam a falhar** se a métrica cair abaixo do piso já medido.

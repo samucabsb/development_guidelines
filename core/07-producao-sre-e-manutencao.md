@@ -16,13 +16,13 @@
   - **Tracing de LLM** (Langfuse / Arize Phoenix / MLflow Tracing) — **com PII redacted**.
 - **T4–T5:** **Prometheus + Alertmanager + Grafana + Loki + Alloy + Jaeger/OTLP**, regras de alerta **testadas unitariamente com `promtool test rules`**, dashboards versionados como código, usuário Postgres *read-only* para métricas, **SLIs/SLOs & Error Budgets** formais.
 
-> **Regra anti-armadilha:** Nunca suba um Jaeger/Prometheus no Compose esperando OTLP/métricas se o exportador não estiver ativo no runtime da imagem de produção.
+> **Regra anti-armadilha (Anti-Checklist-Theater):** nunca instale `opentelemetry-sdk` ou suba Jaeger/Prometheus esperando OTLP/métricas se **não houver spans/exportador realmente emitidos** no runtime da imagem de produção. Se ainda não há collector nem uso real, não adicione o SDK.
 
 ---
 
 ## 2. Deploy, Rollback & Migrations Seguras (Zero Downtime)
 
-- **Versionamento:** Trunk-Based Development, PRs atômicos (≤ 400 linhas úteis), **SemVer** (`MAJOR.MINOR.PATCH`) + tags imutáveis (`sha-<commit>` + `vX.Y.Z`).
+- **Versionamento:** Trunk-Based Development — **zero push direto na `main` após o commit inicial**; toda fase/feature abre branch + PR atômico (≤ 400 linhas úteis) para ativar `CODEOWNERS` e revisão HITL. **SemVer** (`MAJOR.MINOR.PATCH`) + tags imutáveis (`sha-<commit>` + `vX.Y.Z`).
 - **Estratégia proporcional ao risco:**
   - **T0–T2:** deploy atômico + smoke test + rollback imediato para tag anterior.
   - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status` + **workflow de rollback dedicado** listando as últimas 10 tags publicadas no `$GITHUB_STEP_SUMMARY`.
@@ -42,7 +42,7 @@
 |---|---|---|
 | **Atualização de dependências** | Semanal / quinzenal | **Dependabot / Renovate** agrupando patches (com CI verde antes do merge) |
 | **Scan de vulnerabilidades (SCA/Container)** | Semanal (cron CI) | `pip-audit`, `npm audit`, `trivy` |
-| **Backup & Restore TESTADO** | Backup diário; **drill no CI** ou mensal (T3+) | `pg_dump` → `sha256sum -c` → restaurar em banco descartável e validar linha-sonda! Documente RPO/RTO |
+| **Backup & Restore TESTADO** | Backup diário; **drill no CI** ou mensal (T3+) | Postgres: `pg_dump` → `sha256sum -c` → restore descartável; **SQLite WAL:** use **`sqlite3.Connection.backup()`** sobre o **schema real** (proibido `shutil.copy2`, que pode perder frames no `-wal`!). Documente RPO/RTO |
 | **Watchdog operacional/financeiro (`vigia`)** | Contínuo (T3+) | Sidecar leve monitorando disco/CPU/API e **saldo de API LLM**, alertando só em mudança de estado |
 | **Limpeza de dívida & código morto** | Mensal / por sprint | `vulture` / `knip`, remover feature flags antigas e código depreciado (*sunset*) |
 | **Reavaliação de modelos/prompts (IA)** | Mensal / trimestral | Alerta de idade > 90 dias, re-run no Golden Set, comparar custo vs. novos modelos |

@@ -23,7 +23,7 @@ Seu maior inimigo é o **over-engineering**. Uma página HTML simples impecável
 2. **SDD → TDD → REVISÃO HUMANA (PLANNING BOUNDARY):**
    - **Passo 1 (SDD):** Antes de escrever código, defina o que o sistema **FAZ**, o que **TERMINANTEMENTE NÃO FAZ**, invariantes, contratos e critérios de aceite (`Given/When/Then`). **PARE** e aguarde minha aprovação antes de implementar.
    - **Passo 2 (TDD):** Implemente cada critério em loop estrito `RED` (teste falha primeiro, incluindo edge cases) → `GREEN` (mínimo código para passar) → `REFACTOR` (limpeza sem quebrar).
-   - **Passo 3 (HITL):** PRs pequenos (≤ 400 linhas úteis). Nada entra sem revisão humana de negócio, segurança e coerência com docs.
+   - **Passo 3 (HITL):** após o commit inicial, **zero push direto na `main`** — toda fase/feature abre branch + PR pequeno (≤ 400 linhas úteis) para ativar `CODEOWNERS` e revisão humana de negócio, segurança e coerência com docs. **Proibido *checklist theater*** (não crie manifestos/prompts sem consumidor, SDK de telemetria sem spans/exporter nem declare controles ausentes no CI).
 
 3. **DETERMINISMO ANTES DE PROBABILISMO:**
    Nunca use LLM para cálculos, datas, SQL, regex, regras binárias, validação de schema ou listas fechadas. LLM só entra onde agrega valor cognitivo, sempre com saída estruturada validada e fallback determinístico.
