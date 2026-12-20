@@ -1,0 +1,26 @@
+# Template de Makefile (Golden Path único para qualquer projeto T1–T5).
+# Adapte os comandos abaixo para a sua stack (Python/uv ou Node/TS).
+
+.PHONY: dev check test lint perf clean
+
+dev:
+	uv run uvicorn app.main:app --reload --port 8000
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run mypy .
+
+test:
+	HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run pytest
+
+# Check único antes de abrir PR (mesma ordem do CI)
+check: lint test
+
+# Teste de performance proporcional ao Tier (ex.: PROFILE=smoke|load|spike|soak)
+# REGRA: aponte para ambiente com STUB de LLM (nunca queime API paga!).
+perf:
+	k6 run -e BASE_URL=http://127.0.0.1:8000 -e PROFILE=$${PROFILE:-smoke} tests/perf/k6-load-test.js
+
+clean:
+	rm -rf .pytest_cache .mypy_cache .ruff_cache dist build coverage .coverage

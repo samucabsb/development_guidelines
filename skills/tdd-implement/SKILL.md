@@ -31,6 +31,7 @@ Use **somente após** a spec e os critérios de aceite terem sido aprovados pelo
    - Cheque custo/latência: zero `except Exception: pass`, zero `urllib` síncrono sem pool em hot-path, zero leitura de arquivo do disco por request, `max_tokens` e timeouts explícitos.
    - Rode **toda** a verificação do projeto (ex.: `ruff`, `mypy --strict`, `import-linter`, testes, `tsc`/build).
 
-4. **Fechamento:**
+4. **Fechamento (Verification Gate obrigatório):**
+   - **Nunca** diga *"tudo pronto / testes passando"* sem **executar de fato** os comandos de validação após a **última edição** e mostrar a saída real (ex.: `make check`, `ruff`, `mypy`/`tsc`, `pytest`/`vitest`, `build`). Se algum comando não puder rodar, informe claramente o motivo.
    - Atualize `README.md`, `AGENTS.md`, ADRs e tipos gerados (`openapi.d.ts`) se o comportamento mudou (*anti-doc-drift*).
    - Apresente o resumo conciso do diff (≤ 400 linhas úteis quando possível) para **Revisão Humana (HITL)**.
