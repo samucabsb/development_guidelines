@@ -55,7 +55,7 @@ Antes de chamar um modelo *frontier*, tente resolver na ordem abaixo:
 - **Early-Exit Guardrails:** execute regras determinísticas de segurança/cache/intenção (< 5ms) **antes** de acionar LLM ou reranker pesado.
 - **Pooling de conexões (Proibido `urllib` síncrono em hot-path!):** reutilize `httpx.AsyncClient` (com HTTP/2 e *keep-alive*) e pool de banco (`psycopg_pool` / SQLAlchemy pool) criados no `lifespan`.
 - **Carregamento único no `lifespan`:** modelos, índices, CSVs estáticos e configs são carregados **uma vez** na subida — **nunca** lidos do disco a cada requisição.
-- **Deadline / Timeout Propagation:** passe um orçamento total de tempo (`deadline`) entre as camadas. Se o cliente desistiu ou restam 100ms, não inicie uma chamada LLM de 5s.
+- **Deadline / Timeout Propagation:** passe um orçamento total de tempo (`deadline`) entre as camadas. O timeout do **frontend** (`AbortController`) deve ser compatível com o do servidor em rotas com IA — nunca aborte em `10s` uma rota cujo LLM local tem timeout de `30s`! Em uploads multipart, imponha teto de `Content-Length`/body **antes** do parser carregar o payload em RAM/`/tmp`.
 - **Frontend & Payload Enxuto:**
   - Comprima imagens (WebP/AVIF; mascotes/banners de 1,5–2,5 MB devem virar < 100–200 KB);
   - Evite bibliotecas duplicadas (ex.: carregar *Leaflet* **e** *MapLibre* juntos);

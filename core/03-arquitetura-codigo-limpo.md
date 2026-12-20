@@ -54,11 +54,15 @@ Regras escritas apenas em docs são quebradas em 2 semanas. Automatize no CI:
 | Router / Controller / Handler | ≤ 250 LOC | > 400 LOC |
 | Serviço / Caso de Uso / Agente | ≤ 300 LOC | > 500 LOC |
 | Módulo de Infra / Repositório | ≤ 350 LOC | > 600 LOC |
+| Stylesheet CSS (por arquivo) | ≤ 250 LOC | > 400 LOC (separar `tokens` / `base` / componentes) |
 | `__init__.py` | Só re-exports (≤ 50 LOC) | Qualquer lógica de negócio |
+
+> **Regra de evolução (Fases 2–3+):** novas features continuam passando por `application/` (casos de uso), nunca despejando orquestração direto nas rotas apenas porque `api -> infrastructure` é permitido para wiring.
 
 ### Zero Código Morto & Zero *Split-Brain*
 - **Regra da Migração Limpa:** ao substituir `src/` antigo, rota provisória (`POST /mensagem`) ou protótipo (`prototipo/`), **apague o legado no mesmo PR** (o histórico fica no Git — não em pastas mortas).
 - **Código de demo/teste fora de produção:** scripts com `TestClient`, fixtures ou mocks **nunca** moram dentro de `app/` ou `src/`. Vão para `scripts/` ou `tests/`.
+- **Zero artefato "de enfeite":** proibido manter `prompts/*.md` sem consumidor em `src/`, `versao_congelada.json` sem teste de checksum ou SDK de telemetria sem spans/exporter.
 - **Zero duplicação de arquivos/datasets:** nunca commite `*_backup.*`, `locais.original-*.js`, `docs/docs/arquivo.docx` duplicado, ou JSONs gerados soltos na raiz.
 - **Zero `sys.path.insert`:** use empacotamento real (`pyproject.toml` + `uv` editable install) e imports absolutos limpos.
 
@@ -76,6 +80,10 @@ Regras escritas apenas em docs são quebradas em 2 semanas. Automatize no CI:
 | **Dinheiro** | `float` (`0.1 + 0.2`) | `Decimal` ou inteiro em centavos (`amount_cents: int`) |
 | **Datas / Horas** | `datetime.now()` sem fuso | Sempre **UTC** (`datetime.now(timezone.utc)` + `TIMESTAMPTZ` no Postgres) |
 | **Chamadas externas** | HTTP/DB/SDK sem timeout | `timeout` explícito em **toda** chamada (`httpx.AsyncClient(timeout=...)`) |
+| **CPU-bound em async** | `Argon2id`/`bcrypt`/`pypdf` síncrono em `async def` (trava o event loop) | `def` (threadpool) ou `await asyncio.to_thread(...)` |
+| **Métricas Prometheus** | Label com `request.url.path` bruto (explosão de cardinalidade) | Template da rota (`request.scope["route"].path`) |
+| **Cache / Rate limit RAM** | `dict` em memória sem limite ou limpeza de chaves antigas | LRU/teto fixo + TTL (e IP real atrás de proxy se PaaS) |
+| **Circuit breaker** | Contador que abre o circuito para sempre até reiniciar | Cooldown temporal + transição automática para *half-open* |
 | **Erros de API** | JSON diferente por rota ou stack trace cru | **RFC 9457 (`Problem Details`)** (`type`, `title`, `status`, `detail`, `instance`) via handler global |
 | **Shutdown / Deploy** | Cortar requisições e deixar pool aberto | *Graceful shutdown* no `lifespan`/`SIGTERM` fechando pools de DB/HTTP |
 | **Arquivos & CSV** | `open(path)` dependendo do locale do SO | Sempre `encoding="utf-8"` explícito |

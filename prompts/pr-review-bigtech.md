@@ -32,8 +32,11 @@ Seja direto, objetivo e cite **arquivo:linha** para cada achado. Não elogie à 
 7. **Product Craft (UX) & Concorrência de Dados:**
    - Fluxos de UI tratam os 4 estados (*loading, empty c/ CTA, error acionável, success*), responsividade mobile-first, `WCAG 2.2 AA` e zero botão morto/placeholder?
    - Escritas compostas em banco usam transação ACID? Contadores/saldos/estoque têm proteção contra *race condition*, *idempotency keys* em rotas críticas, constraints no DB e paginação por cursor?
-8. **Invariantes de Produção & Verification Gate:**
-   - Dinheiro sem `float` (`Decimal`/centavos)? Datas em `UTC`/`TIMESTAMPTZ`? Timeout em toda chamada externa? Erros padronizados (**RFC 9457**)? `encoding="utf-8"` em I/O? Pools fechados no *graceful shutdown*?
+8. **Invariantes de Produção, Anti-Checklist-Theater & Verification Gate:**
+   - Dinheiro sem `float` (`Decimal`/centavos)? Datas em `UTC`/`TIMESTAMPTZ`? Timeout compatível entre cliente e servidor? Erros padronizados (**RFC 9457**)? `encoding="utf-8"` em I/O? Pools fechados no *graceful shutdown*?
+   - CPU-bound (`Argon2id`/`bcrypt`/`pypdf`) fora de `async def`? Prometheus usando template `route.path` (nunca `url.path`)? Cache/rate-limit em memória com teto/TTL? Circuit breaker com cooldown *half-open*? Upload multipart com teto de body pré-parser?
+   - Se SQLite WAL: drill de backup usa `sqlite3.Connection.backup()` no schema real (nunca `shutil.copy2`)?
+   - **Anti-Checklist-Theater:** todo `prompt.md`, `versao_congelada.json`, SDK de observabilidade (OTel) e controle citado em `SECURITY.md`/ADR **realmente roda e é validado**? Corpus RAG sem texto revogado/truncado e com `citacoes_ids` validados?
    - Os comandos reais de lint, tipo, teste e build foram **executados após a última edição** e o resultado está evidenciado?
 
 ## Formato de Saída

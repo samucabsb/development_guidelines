@@ -27,11 +27,11 @@ Use **somente após** a spec e os critérios de aceite terem sido aprovados pelo
 
 3. **`REFACTOR` (Limpeza sem mudar comportamento):**
    - Remova duplicações, código morto e variáveis/imports não usados.
-   - Quebre funções/arquivos que passaram do limite saudável de LOC (UI >250, rota >400, serviço >500).
-   - Cheque custo/latência: zero `except Exception: pass`, zero `urllib` síncrono sem pool em hot-path, zero leitura de arquivo do disco por request, `max_tokens` e timeouts explícitos.
+   - Quebre funções/arquivos que passaram do limite saudável de LOC (UI >250, CSS >400, rota >400, serviço >500).
+   - Cheque custo/latência e runtime: zero `except Exception: pass`, zero `urllib` síncrono sem pool em hot-path, zero leitura de arquivo do disco por request, zero CPU-bound (`Argon2id`/`pypdf`) travando `async def`, `max_tokens` e timeouts alinhados (cliente ↔ servidor), cache/rate-limit com teto/TTL e zero artefato "de enfeite" (prompt/manifesto/SDK sem consumidor real).
    - Rode **toda** a verificação do projeto (ex.: `ruff`, `mypy --strict`, `import-linter`, testes, `tsc`/build).
 
 4. **Fechamento (Verification Gate obrigatório):**
    - **Nunca** diga *"tudo pronto / testes passando"* sem **executar de fato** os comandos de validação após a **última edição** e mostrar a saída real (ex.: `make check`, `ruff`, `mypy`/`tsc`, `pytest`/`vitest`, `build`). Se algum comando não puder rodar, informe claramente o motivo.
    - Atualize `README.md`, `AGENTS.md`, ADRs e tipos gerados (`openapi.d.ts`) se o comportamento mudou (*anti-doc-drift*).
-   - Apresente o resumo conciso do diff (≤ 400 linhas úteis quando possível) para **Revisão Humana (HITL)**.
+   - Abra **branch + PR** (zero push direto na `main` após o commit inicial) com resumo conciso do diff (≤ 400 linhas úteis quando possível) para **Revisão Humana (HITL)**.
