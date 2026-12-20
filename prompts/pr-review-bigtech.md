@@ -32,6 +32,9 @@ Seja direto, objetivo e cite **arquivo:linha** para cada achado. Não elogie à 
 7. **Product Craft (UX) & Concorrência de Dados:**
    - Fluxos de UI tratam os 4 estados (*loading, empty c/ CTA, error acionável, success*), responsividade mobile-first, `WCAG 2.2 AA` e zero botão morto/placeholder?
    - Escritas compostas em banco usam transação ACID? Contadores/saldos/estoque têm proteção contra *race condition*, *idempotency keys* em rotas críticas, constraints no DB e paginação por cursor?
+8. **Invariantes de Produção & Verification Gate:**
+   - Dinheiro sem `float` (`Decimal`/centavos)? Datas em `UTC`/`TIMESTAMPTZ`? Timeout em toda chamada externa? Erros padronizados (**RFC 9457**)? `encoding="utf-8"` em I/O? Pools fechados no *graceful shutdown*?
+   - Os comandos reais de lint, tipo, teste e build foram **executados após a última edição** e o resultado está evidenciado?
 
 ## Formato de Saída
 Classifique cada achado em:

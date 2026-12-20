@@ -1,0 +1,15 @@
+# Template CODEOWNERS (T3–T5) — protege caminhos críticos de mudança acidental.
+# Substitua @seu-usuario / @seu-time pelos donos reais do repositório.
+
+# Padrão geral
+* @seu-usuario
+
+# Segurança, supply chain e CI/CD
+/.github/workflows/ @seu-usuario
+/SECURITY.md @seu-usuario
+/Dockerfile @seu-usuario
+
+# Contratos públicos e migrations (alto impacto de regressão)
+/packages/contratos/ @seu-usuario
+/migrations/ @seu-usuario
+/alembic/ @seu-usuario

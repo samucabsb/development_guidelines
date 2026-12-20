@@ -66,3 +66,16 @@ Regras escritas apenas em docs são quebradas em 2 semanas. Automatize no CI:
 - **Proibido** `except:` nu e `except Exception: pass`. Toda captura ampla deve ter justificativa, contexto estruturado em log (`trace_id`, tipo do erro — **sem PII**) e tratamento explícito (fail-fast, retry ou fallback tipado).
 - **Lockfile obrigatório e único por runtime:** `uv.lock` (Python) e `package-lock.json` / `pnpm-lock.yaml` (Node). Proibido fragmentar em 10+ `requirements-*.txt` sem gerenciador ou misturar `pytest` / scrapers (`yt-dlp`) na imagem de produção.
 - **Dependências separadas por grupo:** `dependencies` (runtime), `dev` (lint/tipos/testes), `evals` (RAGAS/DeepEval), `coleta` (scraping), `docs` (MkDocs).
+
+---
+
+## Erros Clássicos de IA (Invariantes `❌ → ✅`)
+
+| Área | ❌ Errado (Bug Silencioso) | ✅ Certo (Padrão de Produção) |
+|---|---|---|
+| **Dinheiro** | `float` (`0.1 + 0.2`) | `Decimal` ou inteiro em centavos (`amount_cents: int`) |
+| **Datas / Horas** | `datetime.now()` sem fuso | Sempre **UTC** (`datetime.now(timezone.utc)` + `TIMESTAMPTZ` no Postgres) |
+| **Chamadas externas** | HTTP/DB/SDK sem timeout | `timeout` explícito em **toda** chamada (`httpx.AsyncClient(timeout=...)`) |
+| **Erros de API** | JSON diferente por rota ou stack trace cru | **RFC 9457 (`Problem Details`)** (`type`, `title`, `status`, `detail`, `instance`) via handler global |
+| **Shutdown / Deploy** | Cortar requisições e deixar pool aberto | *Graceful shutdown* no `lifespan`/`SIGTERM` fechando pools de DB/HTTP |
+| **Arquivos & CSV** | `open(path)` dependendo do locale do SO | Sempre `encoding="utf-8"` explícito |

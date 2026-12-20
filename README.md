@@ -60,9 +60,10 @@ templates/
   docs/                                    # descoberta-e-duvidas, plano-de-testes, checklist-release, post-mortem
   specs/                                   # proposal, spec, design, tasks, adr
   github-workflows/                        # ci-static-t0, ci-node-ts, ci-python-t2-t3, contratos-revisao (SHAs reais)
-  Dockerfile-python-nonroot / dockerignore-python
+  Dockerfile-python-nonroot / dockerignore-python / api-health-errors.py
+  Makefile.template / gitignore.template / env.example.template / CODEOWNERS.template
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
-  pre-commit-config.yaml / pyproject-python-strict.toml / k6-load-test.js
+  pre-commit-config.yaml / pyproject-python-strict.toml / tsconfig-strict.json / k6-load-test.js
 benchmarks/                                # Aprendizados reais consolidados da auditoria de 13 repositórios (incl. DESAFIO-2)
 ```
 
