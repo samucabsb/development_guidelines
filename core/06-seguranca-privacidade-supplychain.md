@@ -46,6 +46,7 @@
 
 - **GitHub Actions:** pinadas por **SHA completo de 40 caracteres** + comentário de versão (nunca `@main` flutuante!); `permissions: contents: read` global.
 - **Deploy keyless via OIDC (T3+):** prefira autenticação OIDC (Azure/GCP/AWS) em vez de salvar *secrets* de nuvem de longa duração no GitHub.
+- **Deploy seguro em VM própria (se não usar PaaS/OIDC):** prefira **Tailscale efêmero (`tag:ci`) + SSH *forced command*** restrito a verbos fixos (`implantar | reverter | listar`), evitando porta 22 exposta na internet ou shell irrestrito (*lição Sophia C1*).
 - **Trava externa de runner self-hosted (repo público):** se usar runner próprio para deploy, proteja com hook `ACTIONS_RUNNER_HOOK_JOB_STARTED` **fora do repositório** recusando qualquer job que não seja o workflow oficial na branch protegida (anti-RCE via PR de fork).
 - **Digest-pinning de scanners e imagens base:** prefira rodar scanners críticos (ex.: Trivy) via imagem **pinada por `@sha256:...`** em vez de action com tag mutável, e sempre mantenha **exit-code bloqueante** para `CRITICAL` com fix.
 - **Verificação de checksum de modelos/artefatos:** se um Dockerfile baixar `.joblib`/`.onnx`/`.gguf` de release, **valide obrigatoriamente o arquivo `.sha256`** no build (nunca só publique o checksum sem conferi-lo!).

@@ -50,11 +50,13 @@ Centralize **todas** as chamadas a provedores de LLM/embeddings/STT em um único
 - **Regra Anti-Leakage / Anti-Gaming (para humanos e agentes de IA):** proíba o agente de ler o split de teste para ajustar prompts e proíba alterar metas/dados para "o número fechar".
 - **Catraca `falha_conhecida` + `piso_conhecido`:** limitações conhecidas viram aviso (evita CI vermelho eterno que mascara regressões novas), mas **voltam a falhar** se a métrica cair abaixo do piso já medido.
 - **Contexto Oráculo & Piso de Ruído:** avalie a geração separada da busca usando contexto oráculo e meça a variância baseline (temp=0/seed fixa) — diferenças menores que o piso de ruído não são "melhora".
+- **Teste Anti-Atalho de Forma (*Shortcut Learning*):** reescreva o mesmo fato em formatos distintos (ex.: frase informal vs. manchete) e **prefira um modelo clássico calibrado (< 1 ms CPU)** se um Transformer/LLM acertar mais na média mas cometer erros de alta confiança por viés de forma (*lição ConfereAI*).
 - **Monitoramento de Drift (T4+):** acompanhe *Population Stability Index (PSI)* sobre distribuições agregadas (sem texto do usuário!) com `amostra_minima` para evitar alarme falso em baixo volume.
 - **Justiça Algorítmica (quando o modelo afeta pessoas):** meça calibração/erros por subgrupo (ex.: *Conformalized Quantile Regression* / contrafactual) sem usar atributo protegido como entrada da inferência, com critério go/no-go pré-registrado.
 - **CI Anti-Data-Drift:** em pipelines com DVC, rode smoke de inferência + regeneração de agregados + `git diff --exit-code` no CI (pulando com segurança em PR de fork).
 - **Honestidade científica:** **nunca** esconda, edite ou apague um relatório de eval reprovado. Preserve a evidência histórica e documente por que o candidato falhou.
 - **CI separado:** `ci.yml` (rápido, determinístico, sem custo de API) separado de `eval.yml` (manual/noturno ou quando prompt/chunking/modelo muda).
+- **Ciclo de Vida Desacoplado (Prompt ≠ Deploy ≠ Reindexação):** deploy de código **não** promove prompt (`staging` no merge → `eval` + aprovação manual → `production` no release), e reindexação vetorial roda **apenas** quando o ponteiro de dados/DVC muda, com IDs determinísticos (*upsert* idempotente — *lição Checa-AI*).
 
 ---
 
@@ -92,6 +94,6 @@ Quando adotar **MLflow**:
 
 ## 6. Versionamento Universal de Dados e Artefatos
 
-- **Regra de ouro do Git:** dados brutos/grandes, embeddings (`> 1–2 MB`), `.parquet`, `.csv.gz`, `.zip` de relatórios e vídeos `.mp4`/`.webm` **NUNCA** entram no Git comum. Use **DVC / Object Storage (S3/R2/GCS)** ou GitHub Releases.
+- **Regra de ouro do Git:** dados brutos/grandes, embeddings (`> 1–2 MB`), `.parquet`, `.csv.gz`, `.safetensors`, `.gguf`, `.zip` de relatórios, vídeos `.mp4`/`.webm`, **`.dvc/cache/` e `mlruns/`** **NUNCA** entram no Git comum. Use **DVC / Object Storage (S3/R2/GCS)** ou GitHub Releases.
 - Camadas canônicas: `data/raw/` (imutável) → `data/staging/` → `data/processed/` → `data/manifests/` (YAML/JSON **versionado no Git** com origem, data, contagem de linhas e **SHA-256**).
 - Modelos HuggingFace/externos sempre pinados por **revision SHA exato** (evita surpresas de atualização silenciosa e download duplicado).

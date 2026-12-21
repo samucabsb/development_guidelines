@@ -25,7 +25,7 @@
 - **Versionamento:** Trunk-Based Development — **zero push direto na `main` após o commit inicial**; toda fase/feature abre branch + PR atômico (≤ 400 linhas úteis) para ativar `CODEOWNERS` e revisão HITL. **SemVer** (`MAJOR.MINOR.PATCH`) + tags imutáveis (`sha-<commit>` + `vX.Y.Z`).
 - **Estratégia proporcional ao risco:**
   - **T0–T2:** deploy atômico + smoke test + rollback imediato para tag anterior.
-  - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status` + **workflow de rollback dedicado** listando as últimas 10 tags publicadas no `$GITHUB_STEP_SUMMARY`.
+  - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status` + **auto-rollback *champion/challenger*** se o portão de avaliação falhar + **workflow de rollback dedicado** listando as últimas 10 tags publicadas no `$GITHUB_STEP_SUMMARY` + **runner fixo alinhado ao SO de produção** (ex.: `ubuntu-24.04`, não `ubuntu-latest`).
   - **T4–T5:** *Blue-Green* ou *Canary* (1–5% → 25% → 100%) + **Feature Flags** (desacoplar deploy de lançamento!).
 - **Fan-in obrigatório em CI com filtros:** quando jobs condicionais são pulados por path filter ou fork guard, mantenha um job agregador final (`if: always()`) para que o check obrigatório nunca fique travado como *pending*.
 - **Migrations de banco versionadas (`Alembic` / `Flyway`, padrão *Expand and Contract* em T3+):**
