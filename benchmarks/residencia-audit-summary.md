@@ -1,6 +1,6 @@
-# Síntese de Benchmark — Aprendizados dos 13 Repositórios Auditados
+# Síntese de Benchmark — Aprendizados de 30 Projetos Reais (Challenge 1 + Challenge 2)
 
-> Resumo técnico consolidando os **padrões-ouro reais** e os **anti-padrões recorrentes** observados em auditoria estática de **13 projetos reais** de IA/Engenharia de Software (dezembro/2026).
+> Resumo técnico consolidando os **padrões-ouro reais** e os **anti-padrões recorrentes** observados em auditoria estática de **30 projetos reais** (13 do Challenge 1 + 17 do Challenge 2, mais o benchmark pós-guidelines `inquilino-certo` v1.1.0 — dezembro/2026).
 
 ---
 
@@ -21,9 +21,28 @@
 
 ---
 
+## Evolução Challenge 1 vs. Challenge 2 (30 Projetos Analisados)
+
+| Indicador | Challenge 1 *(10 repos públicos)* | Challenge 2 *(15 repos públicos)* | Variação |
+|---|---:|---:|---|
+| **Média (0–10)** | **6,9** *(faixa 4,8–7,9)* | **7,9** *(faixa 5,8–9,1)* | **+1,0 pt** |
+| **Actions SHA-pinned** | 0/10 | 2/15 (`DESAFIO-2` 39/39) | Ainda raro |
+| **AppSec completo** | 0/10 | 1/15 (`DESAFIO-2`) | Diferencial forte |
+| **Maior bloat no Git** | **948,9 MB** (`SUSANNA`) / **21.686 arqs** (`C1 G7`) | **425,6 MB** (`Grupo-Up`) / **242,6 MB** (`Cultiva`) | Bloat segue erro nº 1 |
+
+- **Novos padrões-ouro extraídos do C1 + novos C2:**
+  - *ConfereAI (C1 G12):* teste anti-atalho de forma (*shortcut learning* — frase vs. manchete) e preferir modelo clássico calibrado (< 1 ms) quando o Transformer erra com alta confiança.
+  - *Checa-AI (C1 G9):* CI desacoplando `prompts-staging` → `release` com aprovação manual → `production` e reindexação vetorial só quando o ponteiro DVC muda.
+  - *Sophia (C1 G11):* **Tailscale efêmero (`tag:ci`) + SSH *forced command*** (`implantar|reverter|listar`), auto-rollback *champion/challenger* e runner fixo (`ubuntu-24.04`).
+  - *FOMO/VeritAI (C1 G5):* Dockerfiles multi-arch `non_root` + `HEALTHCHECK` sem assar modelos na imagem (0,62 MB no Git).
+- **Novos anti-padrões banidos:** commitar `.dvc/cache/` e `mlruns/` (*C1 G7*: 21.686 arqs), `main` vazia com 18 branches desconectadas (*FluIA*), 948,9 MB com `.agents/skills/` no repo (*SUSANNA* C1) e 690 testes sem CI (*Dona Checa* C1).
+
+---
+
 ## Lições Diretas: `DESAFIO-2/development` (8,6) vs. Top 5 (8,7–9,1)
 
-- **Onde `DESAFIO-2/development` já lidera todos os 13 projetos:** AppSec & Supply Chain (**39/39 Actions SHA-pinned**, 11 ferramentas de segurança/QA no CI), política *fail-closed* de LLM, `evals/` isolado com lockfile próprio e **zero** `except Exception: pass` em 24k LOC.
+- **Onde `DESAFIO-2/development` já lidera todos os 30 projetos:** AppSec & Supply Chain (**39/39 Actions SHA-pinned**, 11 ferramentas de segurança/QA no CI), política *fail-closed* de LLM, `evals/` isolado com lockfile próprio e **zero** `except Exception: pass` em 24k LOC.
+- **Evolução validada pós-guidelines (`inquilino-certo` v1.1.0):** `6,5` (C1 `SUSANNA`) → `8,6` (C2 `DESAFIO-2`) → **`9,1`** (`inquilino-certo`, 0,76 MB, empatado com o #1 da residência!).
 - **Os 6 pontos onde o Top 5 (`8,7–9,1`) pontuou mais alto — e que valem atenção constante nos próximos projetos:**
   1. **Doc-drift & marca:** manter `README.md`, ADRs e nome do produto 100% sincronizados no mesmo PR da mudança.
   2. **Arquitetura enforçada por código:** usar `import-linter` / teste AST para impedir vazamentos (`domain`/`application` → `infrastructure`) e manter scripts `demo*.py`/`TestClient` fora de `app/`.
