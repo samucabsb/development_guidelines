@@ -1,6 +1,6 @@
 # Development Guidelines
 
-Sistema modular de **diretrizes, prompts, skills e templates** para desenvolver com inteligência artificial no mesmo padrão de engenharia de **Google, Microsoft, Meta, Apple, Nubank, iFood e Mercado Livre** — **sem over-engineering**.
+Sistema modular de **diretrizes, prompts, skills e templates** para desenvolver com inteligência artificial no mesmo padrão de engenharia das grandes empresas — **sem over-engineering**.
 
 > **Filosofia central:** Uma página HTML simples impecável é melhor do que um site simples entupido de React, Docker, Airflow e Kubernetes. Escolha o **menor Tier (T0–T5)** que resolve a dor real, otimize **custo e latência** desde o início e cerque a IA de **guardrails determinísticos** (**SDD → TDD → Revisão Humana**).
 
