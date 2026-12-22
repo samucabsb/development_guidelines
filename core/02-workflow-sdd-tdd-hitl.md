@@ -55,7 +55,7 @@ Nenhuma Big Tech faz *merge* automático de código gerado por IA direto para pr
 
 1. **Camada 1 — Triagem Automatizada (CI + Pré-PR):**
    - Linter, formatação, typecheck estrito, testes TDD, fitness functions de arquitetura, detecção de código morto, `gitleaks`, scan de dependências/container, checagem de tamanho de arquivos e evals (se IA).
-   - Opcionalmente, um prompt de revisão automatizada (`prompts/pr-review-bigtech.md`) aponta *code smells*, bugs sutis e *doc drift*.
+   - **Revisão em sessão limpa (anti-viés de confirmação):** antes de fazer merge de um PR relevante ou gerado por IA, rode `prompts/pr-review-bigtech.md` em uma **conversa nova** contendo apenas o diff (sem o histórico de quem escreveu o código). Isso captura bugs silenciosos que escapam em merges em sequência rápida (ex.: labels divergentes entre PRs empilhados).
 2. **Camada 2 — Revisão Humana (*Human-in-the-Loop*):**
    - Quem abriu o PR é **100% responsável por cada linha** — inclusive as escritas pela IA.
    - Use **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`) e vincule branch ↔ issue (em T3+, valide com `conventional-pre-commit` / workflow de convenções).

@@ -42,6 +42,7 @@ Regras escritas apenas em docs são quebradas em 2 semanas. Automatize no CI:
   - `RequestDTO` / `ResponseDTO` nunca expõem entidades internas/tabelas do banco.
   - Em APIs com frontend TS, gere tipos automaticamente do OpenAPI (`openapi-typescript`) e valide sync no CI (`git diff --exit-code`).
   - Modelos Pydantic de borda com `ConfigDict(frozen=True, extra="forbid")`.
+  - **Fronteiras entre agentes, classificadores e roteadores:** nunca passe rótulos/temas como `str` livre — compartilhe um **`Literal` / `Enum`** único e adicione um **teste de costura (*seam test*)** sempre que trocar um stub/heurística por modelo ML ou outro agente (evita rótulos incompatíveis que nunca ativam o branch certo).
 
 ---
 

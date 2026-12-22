@@ -23,6 +23,8 @@ Avalie apenas as categorias **aplicáveis ao Tier e às capacidades do projeto**
 
 > **Padrão Universal vs. Solução Contextual (Anti-Over-Engineering):** itens como SDD, TDD, tipagem estrita, SHA-pinning, OTel, migrations *expand-and-contract*, *Product Craft*, ACID e FinOps são **universais em empresas reais**. Já técnicas como *sidecar `vigia` via Telegram*, *trava externa de runner self-hosted*, *stealth naming*, *EXIF stripper em bytes* e *CQR* são **soluções contextuais/nicho** — excelente ter no repertório, mas **não force** em projetos que não têm aquele problema!
 
+> **Separação Honesta (Repo vs. Operação Real):** ao auditar um projeto ainda sem tráfego real, reporte separadamente **Engenharia de Repositório/CI** (código, testes, AppSec, evals) e **Maturação Operacional (Day 2)** (`staging`/prod ativos, volume persistente, collector OTLP real e rollback exercitado).
+
 ---
 
 ## Requisitos Exigíveis por Tier (Núcleo + Condicionais)

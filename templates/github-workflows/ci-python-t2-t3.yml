@@ -14,7 +14,7 @@ permissions:
 jobs:
   quality:
     name: Lint, Typecheck, Tests & Security
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -39,13 +39,13 @@ jobs:
           TRANSFORMERS_OFFLINE: "1"
         run: uv run pytest
 
-      # T2+: descomente e ajuste o módulo principal para impedir vazamento de dev-deps em produção:
-      # - name: Smoke check de imports sem dev-deps
-      #   run: uv run --frozen --no-dev python -c "import app"
+      # T2+: ajuste `app` para o seu módulo principal (ex.: meu_app.api.app) para impedir vazamento de dev-deps em produção.
+      - name: Smoke check de imports sem dev-deps
+        run: uv run --frozen --no-dev python -c "import app"
 
       - name: Auditoria de dependências (pip-audit)
         run: uv run --with pip-audit pip-audit
 
-      # T3+: habilite também import-linter e scan de container (trivy) em job separado:
+      # T3+: ative também import-linter, bandit, gitleaks e scan de container (trivy) em job separado:
       # - name: Fitness function de arquitetura
       #   run: uv run lint-imports
