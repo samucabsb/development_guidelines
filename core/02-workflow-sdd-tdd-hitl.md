@@ -56,10 +56,13 @@ Nenhuma Big Tech faz *merge* automático de código gerado por IA direto para pr
 1. **Camada 1 — Triagem Automatizada (CI + Pré-PR):**
    - Linter, formatação, typecheck estrito, testes TDD, fitness functions de arquitetura, detecção de código morto, `gitleaks`, scan de dependências/container, checagem de tamanho de arquivos e evals (se IA).
    - **Revisão em sessão limpa (anti-viés de confirmação):** antes de fazer merge de um PR relevante ou gerado por IA, rode `prompts/pr-review-bigtech.md` em uma **conversa nova** contendo apenas o diff (sem o histórico de quem escreveu o código). Isso captura bugs silenciosos que escapam em merges em sequência rápida (ex.: labels divergentes entre PRs empilhados).
+   - **Feedback loop em bots de review:** reaja com **👍 (válido) / 👎 (ruído)** nos comentários de bots de IA (*lição PostHog*) para medir sinal vs. ruído e calibrar regras.
 2. **Camada 2 — Revisão Humana (*Human-in-the-Loop*):**
-   - Quem abriu o PR é **100% responsável por cada linha** — inclusive as escritas pela IA.
+   - Quem abriu o PR é **100% responsável por cada linha** — inclusive as escritas pela IA (*"foi IA" não remove responsabilidade*). Use [`templates/docs/pull-request-template.md`](../templates/docs/pull-request-template.md) com **`Autonomy`** (`Human-driven` vs. `Fully autonomous`) e `Agent: <ferramenta>, <modelo>` em 1 linha curta.
+   - **Orçamento de PR e fila humana:** mantenha PRs enxutos (**`≤ 500 LOC`, `≤ 10` arquivos de código** — excl. docs/lockfiles/gerados) e limite PRs abertos simultaneamente (ex.: **`≤ 3`** — *lição Grafana / Cal.com*).
    - Use **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`) e vincule branch ↔ issue (em T3+, valide com `conventional-pre-commit` / workflow de convenções).
-   - Mantenha **`CODEOWNERS`** (T3+) e exija revisão humana explícita no **exact `HEAD` commit** para contratos congelados (`templates/github-workflows/contratos-revisao.yml`).
+   - Mantenha **`CODEOWNERS`** (T3+) e exija revisão humana explícita no **exact `HEAD` commit** para contratos congelados (`templates/github-workflows/contratos-revisao.yml`). Agentes de IA **não devem editar código/frameworks protegidos em `CODEOWNERS` sem aprovação explícita** (*lição Discourse*).
+   - **Auto-cura de instruções:** quando `AGENTS.md`/`CLAUDE.md` divergir do código real, siga o código e **corrija o arquivo de instrução no mesmo diff** (*lição PostHog*).
    - Cheque o que IAs mais erram fora do diff: **regras de negócio, fronteiras de autorização, privacidade/LGPD, custo/latência, impacto em contratos e coerência com o `README.md`/ADRs**.
 
 ---
