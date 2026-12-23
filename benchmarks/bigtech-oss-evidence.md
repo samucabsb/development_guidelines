@@ -45,3 +45,17 @@
 - **Linter semântico via API LLM paga em cada PR** (*Sentry `decisionModelLinter.config.ts`*) e **suíte blackbox Go separada contra container** (*Infisical `tests/`*) — úteis em **T4/T5**, exagero em T0–T3 (registrados apenas como opcionais em `core/04` e `core/09`).
 - **Backport matrix / `dev → main`** (*Keycloak, Discourse*) quando só existe uma versão em produção.
 - **Relaxar SHA-pinning:** mesmo gigantes falham nisso (`Discourse` e `Cal.diy` `0%`, `Grafana` `57%`, `Bitwarden` `67%`, `Sentry` `77%`). Mantemos `100%` SHA-40 em T3+.
+
+---
+
+## 4. Recorte Dirigido — 5 Destaques de 13 Repos de Nicho (LLM/Evals, Rust+Py, Local-First)
+
+*Medido em **23/12/2026** (via API GitHub). Somando os 23 gigantes OSS (`10` + `13`), **`9/23` ainda têm `0%` SHA-pinning** nas amostras (`Discourse`, `Cal.diy`, `DeepEval`, `Polars`, `pydantic-core`, `AFFiNE`, `SiYuan`, `Logseq`, `RxDB`). Os outros 8 repos do lote foram descartados por repetirem padrões já cobertos.*
+
+| Repositório | Nicho / IA (100 commits) / SHA-pin | Padrão inédito aproveitado |
+|---|---|---|
+| [actualbudget/actual](https://github.com/actualbudget/actual) | Local-first • **34%** • **100%** | `crdt-version-check.yml`: bloqueia alteração em protocolo/sync sem incremento estrito de SemVer (`core/07`). |
+| [pubkey/rxdb](https://github.com/pubkey/rxdb) | Local-first • **27%** • 0% | `.claudeignore` mantendo `!node_modules/**/{README,AGENTS,CLAUDE}.md` (`core/10`) + `test-without-fix.yml` rodando testes no `merge-base` (`core/09`). |
+| [Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) | LLM/Evals • **17%** • **100%** | Sandbox de agente em CI (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` + `bubblewrap`/`socat` + `github_token` *read-only*) + proibição de pré-release PEP 440 em prod (`core/06`). |
+| [pola-rs/polars](https://github.com/pola-rs/polars) | Rust/Py • **16%** • 0% | `AI_POLICY.md` anti-*slop*: não gerar código para plataforma sem teste real + remover comentários narrando o *antes/depois* (`core/02`). |
+| [pydantic/pydantic-core](https://github.com/pydantic/pydantic-core) | Rust/Py • 0% • 0% | Referência viva de anti-over-engineering: **`8 MB`** e apenas **`2` workflows** (`ci.yml` + `codspeed.yml`). |

@@ -63,6 +63,7 @@ Nenhuma Big Tech faz *merge* automático de código gerado por IA direto para pr
    - Use **Conventional Commits** (`feat:`, `fix:`, `chore:`, `refactor:`) e vincule branch ↔ issue (em T3+, valide com `conventional-pre-commit` / workflow de convenções).
    - Mantenha **`CODEOWNERS`** (T3+) e exija revisão humana explícita no **exact `HEAD` commit** para contratos congelados (`templates/github-workflows/contratos-revisao.yml`). Agentes de IA **não devem editar código/frameworks protegidos em `CODEOWNERS` sem aprovação explícita** (*lição Discourse*).
    - **Auto-cura de instruções:** quando `AGENTS.md`/`CLAUDE.md` divergir do código real, siga o código e **corrija o arquivo de instrução no mesmo diff** (*lição PostHog*).
+   - **Anti-*slop* (`AI_POLICY`):** não peça à IA código para plataformas/ambientes que você não consegue testar, e apague comentários que apenas narram o *antes/depois* do diff (comentários descrevem o **estado atual** — *lição Polars*).
    - Cheque o que IAs mais erram fora do diff: **regras de negócio, fronteiras de autorização, privacidade/LGPD, custo/latência, impacto em contratos e coerência com o `README.md`/ADRs**.
 
 ---
