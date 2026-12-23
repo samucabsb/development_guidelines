@@ -78,3 +78,7 @@ mkdocs.yml                                 # Configuração MkDocs Material (cla
 ## Dogfooding (Aplicando as Próprias Regras Aqui)
 
 Este repositório é **T0/T1** (documentação, prompts, skills e templates). Por isso ele **não** tem Docker, Airflow, banco de dados nem `node_modules` — apenas dois workflows ultraleves (Actions pinadas por SHA real): `.github/workflows/validate.yml` (valida JSON, YAML, TOML, frontmatter de skills, links internos e tamanho ≤ 1 MB) e `.github/workflows/pages.yml` (build `mkdocs --strict`, gate de segurança e publicação no GitHub Pages).
+
+## Licença
+
+Distribuído sob licença **[MIT](LICENSE)**. Uso, cópia e adaptação livres dos guias, prompts, skills e templates.
