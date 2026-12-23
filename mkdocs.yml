@@ -1,0 +1,90 @@
+site_name: Development Guidelines
+site_description: Diretrizes, prompts, skills e templates de engenharia nível Big Tech com IA (T0–T5) — sem over-engineering.
+site_url: https://samucabsb.github.io/development_guidelines/
+repo_url: https://github.com/samucabsb/development_guidelines
+repo_name: samucabsb/development_guidelines
+edit_uri: edit/main/
+
+docs_dir: .pages-docs
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: slate
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Mudar para tema escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: slate
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Mudar para tema claro
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search:
+      lang: pt
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Início: index.md
+  - Fundamentos:
+      - 01 · Tiers & Anti-Over-Engineering: core/01-tiers-e-anti-overengineering.md
+      - 02 · Workflow SDD → TDD → HITL: core/02-workflow-sdd-tdd-hitl.md
+      - 03 · Arquitetura & Código Limpo: core/03-arquitetura-codigo-limpo.md
+  - IA & Performance:
+      - 04 · IA, Evals, Airflow 3 & MLflow: core/04-ia-evals-airflow-mlflow.md
+      - 10 · Engenharia de Prompt & Contexto: core/10-engenharia-de-prompt-e-contexto.md
+      - 05 · FinOps, Latência & Estresse: core/05-finops-latencia-e-performance.md
+  - Segurança & QA:
+      - 06 · Segurança, Privacidade & Supply Chain: core/06-seguranca-privacidade-supplychain.md
+      - 09 · Testes, QA & Pré-Produção: core/09-testes-qa-e-pre-producao.md
+  - Produto, Docs & Day 2:
+      - 12 · Produto, UX & Concorrência: core/12-produto-ux-e-acabamento.md
+      - 08 · Docs, Requisitos & Diagramas: core/08-documentacao-requisitos-e-diagramas.md
+      - 07 · Produção, Observabilidade & SRE: core/07-producao-sre-e-manutencao.md
+      - 11 · Scorecard Nota 10/10: core/11-scorecard-nota-10.md
+  - Prompts & Skills:
+      - Prompts:
+          - Master Kickoff (v2): prompts/master-kickoff.md
+          - Code Review (Big Tech): prompts/pr-review-bigtech.md
+          - Auditoria de Repositório: prompts/audit-existing-repo.md
+          - Otimização FinOps & Latência: prompts/optimize-cost-latency.md
+      - Skills:
+          - sdd-propose: skills/sdd-propose/SKILL.md
+          - tdd-implement: skills/tdd-implement/SKILL.md
+          - bigtech-audit: skills/bigtech-audit/SKILL.md
+          - perf-stress-check: skills/perf-stress-check/SKILL.md
+  - Templates: templates.md
+  - Benchmarks:
+      - 36 Projetos da Residência (C1 + C2): benchmarks/residencia-audit-summary.md
+      - 23 Gigantes Open-Source: benchmarks/bigtech-oss-evidence.md

@@ -1,0 +1,8 @@
+# Artefatos locais gerados pelo build do GitHub Pages (MkDocs)
+.pages-docs/
+site/
+
+# Cache Python / ambiente local eventual
+__pycache__/
+*.py[cod]
+.venv/
