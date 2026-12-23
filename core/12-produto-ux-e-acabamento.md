@@ -40,7 +40,7 @@ Uma tela que só trata o "caminho feliz" parece protótipo inacabado. Implemente
 ### Proporcionalidade por Tier
 - **T0–T1:** CSS tokens, HTML5 semântico, responsividade real, foco/teclado, estados de validação/erro claros (e help útil em CLI).
 - **T2:** Tudo do T0 + os 4 estados em toda jornada CRUD + feedback de duplo clique + validação inline cliente + servidor.
-- **T3–T5:** Tudo do T2 + testes `axe-core` (em tema claro **e** escuro, quando houver ambos) + Playwright mobile/desktop, **Lighthouse autenticado ≥ 90**, *dark/light mode* consistente (se previsto) e telemetria de fricção/erros reais. Fluxos HITL de revisão de documento/texto **nunca** devem enviar ao backend apenas um *preview* truncado.
+- **T3–T5:** Tudo do T2 + testes `axe-core` (em tema claro **e** escuro, quando houver ambos) + Playwright mobile/desktop, **Lighthouse autenticado ≥ 90**, *dark/light mode* consistente (se previsto) e telemetria de fricção/erros reais. Fluxos HITL de revisão de documento/texto **nunca** devem enviar ao backend apenas um *preview* truncado. **Prova visual obrigatória:** mudança de UI/UX **não** é confirmada lendo JSX/CSS — renderize a tela real (app/browser) e valide antes/depois em desktop + mobile e claro + escuro (*lição PostHog*).
 
 ---
 

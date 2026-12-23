@@ -19,8 +19,8 @@
 
 ## 2. Prevenção de Ataques — OWASP Web/API (Essencial)
 
-- **Broken Access Control / IDOR:** toda rota autenticada valida **ownership/permissão no servidor** (nunca confie em `user_id` vindo do body ou da URL!). Negue por padrão (*default deny*).
-- **Injection (SQL / Command / Template):** queries 100% parametrizadas; **proibido** `shell=True`, `eval`, `exec` e `f-string` em SQL.
+- **Broken Access Control / IDOR:** toda rota autenticada valida **ownership/permissão no servidor** (nunca confie em `user_id` vindo do body ou da URL!). Negue por padrão (*default deny*). Em frameworks com layouts compartilhados (ex.: Next.js), faça a checagem de permissão na **página/endpoint (`page.tsx`/handler), nunca só no `layout.tsx`** (*lição Cal.com*).
+- **Injection (SQL / Command / Template) & ReDoS:** queries 100% parametrizadas; **proibido** `shell=True`, `eval`, `exec` e `f-string` em SQL. Em parsers/rotas expostas, evite regex com backtracking catastrófico (use `RE2` ou limites rígidos de input — *lição Infisical*).
 - **XSS / HTML Injection:** escape automático no front, **zero** `dangerouslySetInnerHTML`/`innerHTML` com dado não sanitizado, `CSP` restritivo.
 - **SSRF:** em qualquer feature que busca URL externa, bloqueie IPs privados/loopback/metadata de nuvem (`169.254.169.254`, `127.0.0.1`, `10.0.0.0/8`).
 - **Rate Limit & Anti-Abuso:** limite por IP e por usuário/API key em login, reset de senha, upload e **toda rota cara (IA/OCR/STT)**.
@@ -48,6 +48,7 @@
 - **Deploy keyless via OIDC (T3+):** prefira autenticação OIDC (Azure/GCP/AWS) em vez de salvar *secrets* de nuvem de longa duração no GitHub.
 - **Deploy seguro em VM própria (se não usar PaaS/OIDC):** prefira **Tailscale efêmero (`tag:ci`) + SSH *forced command*** restrito a verbos fixos (`implantar | reverter | listar`), evitando porta 22 exposta na internet ou shell irrestrito (*lição Sophia C1*).
 - **Trava externa de runner self-hosted (repo público):** se usar runner próprio para deploy, proteja com hook `ACTIONS_RUNNER_HOOK_JOB_STARTED` **fora do repositório** recusando qualquer job que não seja o workflow oficial na branch protegida (anti-RCE via PR de fork).
+- **Bots de review com IA em `pull_request_target`:** **nunca** exponha secrets a forks sem gate prévio de usuário/time/label confiável, **`permissions: {}`** no job de triagem e token efêmero de GitHub App com menor privilégio (*lição Temporal `claude-review-teams.yml`*).
 - **Digest-pinning de scanners e imagens base:** prefira rodar scanners críticos (ex.: Trivy) via imagem **pinada por `@sha256:...`** em vez de action com tag mutável, e sempre mantenha **exit-code bloqueante** para `CRITICAL` com fix.
 - **Verificação de checksum de modelos/artefatos:** se um Dockerfile baixar `.joblib`/`.onnx`/`.gguf` de release, **valide obrigatoriamente o arquivo `.sha256`** no build (nunca só publique o checksum sem conferi-lo!).
 - **Containers:** usuário não-root (`UID ≥ 1000`), `no-new-privileges:true`, `init: true`, `mem_limit`, `HEALTHCHECK` real, imagens base *slim*/*distroless* (e `.dockerignore` excluindo `eval/`, `tests/`, `docs/` e PDFs brutos!).

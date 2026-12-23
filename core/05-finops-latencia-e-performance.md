@@ -26,6 +26,7 @@ Antes de chamar um modelo *frontier*, tente resolver na ordem abaixo:
   - Recupere com `top_k` calibrado + reranking barato em vez de despejar 20k tokens "por garantia".
   - Saída JSON compacta (chaves curtas, sem repetir o enunciado, sem "certamente! aqui está...").
 - **Batch API (offline = ~50% mais barato):** evals, classificação em lote, enriquecimento de catálogo e reprocessamento no Airflow **devem** usar endpoints assíncronos/batch em vez de chamadas síncronas interativas.
+- **FinOps de CI/CD:** em pipelines pesados/caros, abra PRs WIP como **Draft** (com path filters ou `[skip ci]` até ficar pronto — *lição GitLab*) e instale `torch` **CPU-only** também em jobs de scan (`safety`/`pip-audit` — *lição Ambiance*).
 - **Avalie Break-Even de Self-Host / Quantização:**
   - Baixo volume (T1–T2 / MVP): API *serverless* paga por token quase sempre é mais barata e mais rápida que manter GPU parada.
   - Alto volume estável (T4–T5): quantização (INT8/FP8/GGUF/ONNX), PyTorch **CPU-only** para modelos pequenos (evita imagens Docker de 5 GB+ e GPUs desnecessárias!), `vLLM`/`SGLang` com *continuous batching*.

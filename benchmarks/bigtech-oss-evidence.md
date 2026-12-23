@@ -1,0 +1,47 @@
+# Evidências de Mercado — 10 Repositórios Open-Source T4/T5 (Dezembro/2026)
+
+> Análise direta via APIs oficiais (GitHub/GitLab) em **23/12/2026**, sem clonar ~17+ GB. Foco: **como times de engenharia de referência usam IA, validam mudanças, protegem supply chain e evitam over-engineering** — separando o que vale em T0–T3 do que é exclusivo de T4–T5.
+
+---
+
+## 1. Amostra Medida (10 Gigantes em Produção)
+
+| Repositório | Stack / Stars | Tamanho | Workflows | SHA-pin *(amostra)* | IA nos últimos 100 commits *(piso)* | Governança de IA |
+|---|---|---:|---:|---:|---:|---|
+| [temporalio/temporal](https://github.com/temporalio/temporal) | Go • 25,2k | 186 MB | 24 | **95%** (`19/20`) | **52/100 (52%)** *(Claude)* | `AGENTS.md`, `copilot-instructions.md`, `claude-review-teams.yml`, `check-pr-placeholders.yml` |
+| [PostHog/posthog](https://github.com/PostHog/posthog) | Py/TS • 41,7k | 7.780 MB | 162 | **100%** (`43/43`) | **47/100 (47%)** *(Claude)* | `AGENTS.md`, `CLAUDE.md`, `AI_POLICY.md`, `hoglint.ledger`, `.coderabbit.yaml`, `.greptile` |
+| [getsentry/sentry](https://github.com/getsentry/sentry) | Py/TS • 46,0k | 1.033 MB | 40 | 77% (`64/83`) | **22/100 (22%)** *(Claude)* | `AGENTS.md`, `agents.toml`, `decisionModelLinter.config.ts`, `fast-revert.yml` |
+| [grafana/grafana](https://github.com/grafana/grafana) | Go/TS • 78,7k | 2.217 MB | 108 | 57% (`4/7`) | **20/100 (20%)** *(15 Claude, 5 Cursor)* | `AGENTS.md`, `AI_POLICY.md`, `.github/AGENTS.md`, `eslint-suppressions.json`, `knip` |
+| [keycloak/keycloak](https://github.com/keycloak/keycloak) | Java • 38,6k | 625 MB | 17 | **100%** (`65/65`) | **18/100 (18%)** *(15 Copilot, 3 Claude)* | `AGENTS.md`, `CLAUDE.md`, `copilot-instructions.md`, `.trivy`, `conformance.yml` |
+| [Infisical/infisical](https://github.com/Infisical/infisical) | TS/Rust • 34,4k | 2.183 MB | 27 | **100%** (`15/15`) | **12/100 (12%)** *(Claude)* | `AGENTS.md`, `CLAUDE.md`, `.greptile`, `check-non-re2-regex.yml`, `check-migration-file-edited.yml` |
+| [calcom/cal.diy](https://github.com/calcom/cal.diy) | TS • 51,1k | 1.134 MB | 50 | 0% (`0/2`) | **6/100 (6%)** *(5 Claude, 1 Copilot)* | `AGENTS.md`, `CLAUDE.md`, `.opencode`, `specs/`, `check-prisma-migrations.yml` |
+| [bitwarden/server](https://github.com/bitwarden/server) | C# • 20,9k | 77 MB | 19 | 67% (`32/48`) | **5/100 (5%)** *(Claude)* | `.claude/`, `protect-files.yml`, `load-test-check.yml`, `enforce-pr-labels-sdlc.yml` |
+| [discourse/discourse](https://github.com/discourse/discourse) | Ruby/JS • 48,2k | 1.324 MB | 24 | 0% (`0/13`) | 0/100 *(sem tag no commit)* | `AGENTS.md`, `AI-AGENTS.md`, `GEMINI.md`, `.skills/`, `check-pr-body.yml`, `lefthook.yml` |
+| [gitlab-org/gitlab-foss](https://gitlab.com/gitlab-org/gitlab-foss) | Ruby/Go • 7,2k | — | GitLab CI | — | *(API GitLab)* | `AGENTS.md`, `.ai/`, `.claude/`, `.gitlab/duo/`, `.rubocop_todo`, `.eslint_todo`, `Dangerfile` |
+
+> **Nota metodológica:** a contagem de IA detecta `Co-Authored-By:` / menções explícitas nos últimos 100 commits. É um **piso inferior medido** — ex.: `discourse` tem `0/100` na mensagem do commit, mas mantém `AI-AGENTS.md`, `.claude/`, `.cursor/` e `.skills/` ativos.
+
+---
+
+## 2. Padrões Universais Adotados Aqui (valem de T2 a T5)
+
+| Padrão | Onde foi visto | Regra incorporada |
+|---|---|---|
+| **Contexto em árvore + auto-cura de drift** | PostHog, Sentry, Infisical, Grafana | Se `AGENTS.md` e o código divergirem, siga o código e corrija o `AGENTS.md` no mesmo diff (`core/02`). |
+| **Autonomia declarada + anti-coverage-gaming** | PostHog, Grafana, Keycloak, Temporal | PR template com `Autonomy` (`Human-driven` vs `Fully autonomous`), `Agent: tool, model`, `Test rationale` e proibição de alegar teste manual não executado (`core/02`, `core/09`, `templates/docs/pull-request-template.md`). |
+| **Orçamento de PR e WIP** | Grafana, Cal.com, GitLab | `≤ 500 LOC`, `≤ 10` arquivos de código, `≤ 3` PRs abertos simultaneamente; Draft + `[skip ci]` para WIP em pipelines caros (`core/02`, `core/05`). |
+| **Área protegida (`CODEOWNERS`)** | Discourse | Agente de IA não altera código/framework protegido em `CODEOWNERS` sem aprovação explícita (`core/02`). |
+| **Ratchet / Suppression Ledger** | PostHog (`hoglint.ledger`), Grafana (`eslint-suppressions.json`), GitLab (`.rubocop_todo`) | Em código legado, congele violações antigas numa lista-catraca para impedir regressão nova sem travar o time (`core/03`). |
+| **Migrations *append-only* & anti-ReDoS** | Infisical, Bitwarden | Bloquear edição/rename/duplicação de migration já commitada (`core/07`) e evitar regex com backtracking catastrófico em rotas/parsers (`core/06`). |
+| **Prova visual obrigatória em UI** | PostHog | Trabalho visual/UX não se confirma lendo JSX/CSS — renderize e compare antes/depois (`core/12`). |
+| **`pull_request_target` seguro p/ bots de IA** | Temporal (`claude-review-teams.yml`) | `permissions: {}`, token efêmero de GitHub App com menor privilégio e gating por time/label confiável + feedback 👍/👎 (*PostHog*) (`core/06`, `core/02`). |
+| **Permissão na página/endpoint (nunca só no layout)** | Cal.diy | Nunca dependa de `layout.tsx` compartilhado para autorização; valide na rota/página/handler (`core/06`). |
+
+---
+
+## 3. O Que **NÃO** Copiar para T0–T3 (Anti-Over-Engineering)
+
+- **162 workflows / 600 jobs por MR** (*PostHog, GitLab*) — custo e latência injustificáveis sem centenas de devs.
+- **Linter semântico via API LLM paga em cada PR** (*Sentry `decisionModelLinter.config.ts`*) e **suíte blackbox Go separada contra container** (*Infisical `tests/`*) — úteis em **T4/T5**, exagero em T0–T3 (registrados apenas como opcionais em `core/04` e `core/09`).
+- **Backport matrix / `dev → main`** (*Keycloak, Discourse*) quando só existe uma versão em produção.
+- **Relaxar SHA-pinning:** mesmo gigantes falham nisso (`Discourse` e `Cal.diy` `0%`, `Grafana` `57%`, `Bitwarden` `67%`, `Sentry` `77%`). Mantemos `100%` SHA-40 em T3+.

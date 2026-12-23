@@ -57,14 +57,14 @@ core/
 prompts/                                   # Prompts prontos (kickoff v2, PR review, audit, FinOps/latência)
 skills/                                    # Skills reutilizáveis (sdd-propose, tdd-implement, bigtech-audit, perf-stress-check)
 templates/
-  docs/                                    # descoberta-e-duvidas, plano-de-testes, checklist-release, post-mortem
+  docs/                                    # descoberta-e-duvidas, plano-de-testes, checklist-release, post-mortem, pull-request-template
   specs/                                   # proposal, spec, design, tasks, adr
   github-workflows/                        # ci-static-t0, ci-node-ts, ci-python-t2-t3, contratos-revisao (SHAs reais)
   Dockerfile-python-nonroot / dockerignore-python / api-health-errors.py
   Makefile.template / gitignore.template / env.example.template / CODEOWNERS.template
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
   pre-commit-config.yaml / pyproject-python-strict.toml / tsconfig-strict.json / k6-load-test.js
-benchmarks/                                # Aprendizados reais consolidados da auditoria de 36 projetos (C1 + C2, incl. DESAFIO-2)
+benchmarks/                                # 36 projetos da residência (C1 + C2) + 10 gigantes OSS T4/T5 (bigtech-oss-evidence.md)
 ```
 
 ---

@@ -33,6 +33,7 @@
   - **Passo 1 (Expand):** adicione a nova coluna/tabela compatível com o código antigo.
   - **Passo 2 (Migrate):** faça backfill e passe o código novo a ler/escrever nela.
   - **Passo 3 (Contract):** só depois que 100% dos pods estiverem no código novo, remova a coluna antiga.
+  - **Migrations *append-only* no CI:** bloqueie edição, rename ou duplicação de migration já commitada (*lição Infisical / Bitwarden*) e, em produtos *self-hosted* (T3+), prefira fragmentos `upgrade-impact/` por PR (evita conflito de changelog).
 
 ---
 

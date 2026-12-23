@@ -58,6 +58,7 @@ Centralize **todas** as chamadas a provedores de LLM/embeddings/STT em um único
 - **CI Anti-Data-Drift:** em pipelines com DVC, rode smoke de inferência + regeneração de agregados + `git diff --exit-code` no CI (pulando com segurança em PR de fork).
 - **Honestidade científica:** **nunca** esconda, edite ou apague um relatório de eval reprovado. Preserve a evidência histórica e documente por que o candidato falhou.
 - **CI separado:** `ci.yml` (rápido, determinístico, sem custo de API) separado de `eval.yml` (manual/noturno ou quando prompt/chunking/modelo muda).
+- **Linter semântico de diff (T4/T5 opcional):** para invariantes que regex/AST não pegam, rode um modelo pequeno apenas sobre as linhas alteradas do PR com orçamento rígido de tokens (*padrão Sentry `decision-model-linter`*; desnecessário em T0–T3).
 - **Ciclo de Vida Desacoplado (Prompt ≠ Deploy ≠ Reindexação):** deploy de código **não** promove prompt (`staging` no merge → `eval` + aprovação manual → `production` no release), e reindexação vetorial roda **apenas** quando o ponteiro de dados/DVC muda, com IDs determinísticos (*upsert* idempotente — *lição Checa-AI*).
 
 ---
