@@ -4,6 +4,8 @@ Sistema modular de **diretrizes, prompts, skills e templates** para desenvolver 
 
 > **Filosofia central:** Uma página HTML simples impecável é melhor do que um site simples entupido de React, Docker, Airflow e Kubernetes. Escolha o **menor Tier (T0–T5)** que resolve a dor real, otimize **custo e latência** desde o início e cerque a IA de **guardrails determinísticos** (**SDD → TDD → Revisão Humana**).
 
+🌐 **Versão navegável (GitHub Pages):** [https://samucabsb.github.io/development_guidelines/](https://samucabsb.github.io/development_guidelines/)
+
 ---
 
 ## Qual Tier é o Seu Projeto? (Comece Aqui)
@@ -65,10 +67,14 @@ templates/
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
   pre-commit-config.yaml / pyproject-python-strict.toml / tsconfig-strict.json / k6-load-test.js
 benchmarks/                                # 36 projetos da residência (C1 + C2) + 23 gigantes OSS analisados (bigtech-oss-evidence.md)
+docs/                                      # Portal GitHub Pages (index.md, templates.md — sem duplicar core/, prompts/, skills/)
+scripts/prepare_pages_docs.py              # Monta .pages-docs/ a partir da fonte única e reescreve links externos
+mkdocs.yml                                 # Configuração MkDocs Material (claro/escuro, busca PT-BR, Mermaid, copy)
+.github/workflows/pages.yml                # Build strict + gate de segurança estática (core/06) + deploy GitHub Pages
 ```
 
 ---
 
 ## Dogfooding (Aplicando as Próprias Regras Aqui)
 
-Este repositório é **T0/T1** (documentação, prompts, skills e templates). Por isso ele **não** tem Docker, Airflow, banco de dados nem `node_modules` — apenas um workflow ultraleve (`.github/workflows/validate.yml`, Actions pinadas por SHA) que valida JSON, YAML, TOML, frontmatter de skills, links internos e tamanho máximo de arquivos (≤ 1 MB).
+Este repositório é **T0/T1** (documentação, prompts, skills e templates). Por isso ele **não** tem Docker, Airflow, banco de dados nem `node_modules` — apenas dois workflows ultraleves (Actions pinadas por SHA real): `.github/workflows/validate.yml` (valida JSON, YAML, TOML, frontmatter de skills, links internos e tamanho ≤ 1 MB) e `.github/workflows/pages.yml` (build `mkdocs --strict`, gate de segurança e publicação no GitHub Pages).
