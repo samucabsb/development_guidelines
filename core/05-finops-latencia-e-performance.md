@@ -79,6 +79,7 @@ Antes de chamar um modelo *frontier*, tente resolver na ordem abaixo:
 | **T5** | **Stress Distribuído + Chaos / Fault Injection** | `k6` distribuído + toxiproxy / LitmusChaos | Queda de AZ/Redis/provedor LLM, latência injetada, disparo de circuit breaker + fallback, autoscaling (HPA/KEDA), *regression gate* de P95/P99 no CI |
 
 ### Diagnóstico Rápido de Gargalos (Antes de Escalar Máquina)
+- **SLO real vs. `localhost`:** nunca presuma região de PaaS de memória (confira ao vivo, ex.: `flyctl platform regions`) e **separe `Server Time` de `RTT geográfico`** ao ler `P95` no `k6` (*lição Inquilino Certo*: `P95=222 ms` BR→`iad` com `~184 ms` só de RTT). Em scripts e comandos de agente/debug, passe sempre timeout explícito (ex.: `curl --max-time 15`).
 Antes de pagar por uma instância maior, meça **onde está o tempo**:
 1. **Rede / TTFB do provedor LLM?** → Prompt caching, model routing, streaming, menos tokens.
 2. **Espera em fila / Lock de CPU (GIL)?** → I/O assíncrono (`async def` + `httpx`), worker separado para OCR/STT/embeddings.

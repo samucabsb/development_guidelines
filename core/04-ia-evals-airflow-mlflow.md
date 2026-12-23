@@ -29,7 +29,7 @@ Centralize **todas** as chamadas a provedores de LLM/embeddings/STT em um único
 - **Fail-Closed Policy:** fora do ambiente local, a API **se recusa a subir** se houver envio de dados para provedor externo sem flags explícitas de consentimento/ZDR (*Zero Data Retention*).
 - **Shadow Mode (T3+):** para ativar roteamento ou agente LLM novo sem risco, use flag de 3 estados (`desligada | sombra | ligada`) — em modo `sombra`, mede acurácia/latência/custo sem alterar a resposta ao usuário.
 - **Servidor MCP (T4+ ou integração entre agentes):** quando expuser ferramentas internas a agentes externos/LLMs, empacote via protocolo **MCP** com menor privilégio, schemas estritos e auditoria de chamadas.
-- **Licença comercial de modelos/datasets:** antes de escolher embedding, reranker ou LLM open-weights, confira a licença (ex.: `MIT`/`Apache-2.0` vs. **`CC BY-NC 4.0`**, que impede uso comercial!).
+- **Licença comercial de modelos/datasets:** antes de escolher embedding, reranker ou LLM open-weights, confira a licença (ex.: `MIT`/`Apache-2.0` vs. **`CC BY-NC 4.0`** / *Research License*, que impedem uso comercial!). **Enforce *fail-closed* no runtime:** recuse subir um modelo não comercial fora de `env == "local"` em vez de deixar o aviso apenas no ADR (*lição Inquilino Certo*).
 
 ---
 
