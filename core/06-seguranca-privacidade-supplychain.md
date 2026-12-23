@@ -45,7 +45,7 @@
 ## 4. Supply Chain & Hardening de Infraestrutura
 
 - **GitHub Actions:** pinadas por **SHA completo de 40 caracteres** + comentário de versão (nunca `@main` flutuante!); `permissions: contents: read` global.
-- **Deploy keyless via OIDC (T3+):** prefira autenticação OIDC (Azure/GCP/AWS) em vez de salvar *secrets* de nuvem de longa duração no GitHub.
+- **Deploy keyless via OIDC (T3+):** prefira autenticação OIDC (Azure/GCP/AWS) em vez de salvar *secrets* de nuvem de longa duração no GitHub. Quando precisar gravar token via CLI (especialmente no Windows/PowerShell 5.1), **evite pipe por stdin** (pode injetar BOM/CRLF) — use `gh secret set --body <token>` e valide o token contra a API real antes de confiar no secret (*lição Inquilino Certo*).
 - **Deploy seguro em VM própria (se não usar PaaS/OIDC):** prefira **Tailscale efêmero (`tag:ci`) + SSH *forced command*** restrito a verbos fixos (`implantar | reverter | listar`), evitando porta 22 exposta na internet ou shell irrestrito (*lição Sophia C1*).
 - **Trava externa de runner self-hosted (repo público):** se usar runner próprio para deploy, proteja com hook `ACTIONS_RUNNER_HOOK_JOB_STARTED` **fora do repositório** recusando qualquer job que não seja o workflow oficial na branch protegida (anti-RCE via PR de fork).
 - **Bots/agentes de IA em CI (`pull_request_target` / CLI):** **nunca** exponha secrets a forks sem gate prévio de usuário/time/label confiável, **`permissions: {}`** no job de triagem e token efêmero de GitHub App (*lição Temporal*); em agentes CLI, isole com `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` + `bubblewrap`/`socat` e passe `github_token` *read-only* para o OIDC não emitir token de escrita (*lição Phoenix*).

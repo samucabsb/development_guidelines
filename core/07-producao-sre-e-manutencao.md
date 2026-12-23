@@ -25,7 +25,7 @@
 - **Versionamento:** Trunk-Based Development — **zero push direto na `main` após o commit inicial**; toda fase/feature abre branch + PR atômico (≤ 400 linhas úteis) para ativar `CODEOWNERS` e revisão HITL. **SemVer** (`MAJOR.MINOR.PATCH`) + tags imutáveis (`sha-<commit>` + `vX.Y.Z`).
 - **Estratégia proporcional ao risco:**
   - **T0–T2:** deploy atômico + smoke test + rollback imediato para tag anterior.
-  - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status` + **auto-rollback *champion/challenger*** se o portão de avaliação falhar + **workflow de rollback dedicado** listando as últimas 10 tags publicadas no `$GITHUB_STEP_SUMMARY` + **runner fixo alinhado ao SO de produção** (ex.: `ubuntu-24.04`, não `ubuntu-latest`).
+  - **T3:** *Rolling Update* + verificação automática de `/health/ready` e `commit_sha` em `/status` + **auto-rollback *champion/challenger*** se o portão de avaliação falhar + **workflow de rollback dedicado** (`dry_run=true` por padrão + regex estrita na imagem) listando as últimas 10 tags publicadas no `$GITHUB_STEP_SUMMARY` + **runner fixo alinhado ao SO de produção** (ex.: `ubuntu-24.04`, não `ubuntu-latest`). **SQLite WAL em PaaS:** force instância única (`--ha=false`), aplique `chown UID:GID` + `chmod 700` em `/data` e teste escrita nesse volume no CI Docker (*lição Inquilino Certo*).
   - **T4–T5:** *Blue-Green* ou *Canary* (1–5% → 25% → 100%) + **Feature Flags** (desacoplar deploy de lançamento!).
 - **Fan-in obrigatório em CI com filtros:** quando jobs condicionais são pulados por path filter ou fork guard, mantenha um job agregador final (`if: always()`) para que o check obrigatório nunca fique travado como *pending*.
 - **Migrations de banco versionadas (`Alembic` / `Flyway`, padrão *Expand and Contract* em T3+):**
@@ -43,7 +43,7 @@
 |---|---|---|
 | **Atualização de dependências** | Semanal / quinzenal | **Dependabot / Renovate** agrupando patches (com CI verde antes do merge) |
 | **Scan de vulnerabilidades (SCA/Container)** | Semanal (cron CI) | `pip-audit`, `npm audit`, `trivy` |
-| **Backup & Restore TESTADO** | Backup diário; **drill no CI** ou mensal (T3+) | Postgres: `pg_dump` → `sha256sum -c` → restore descartável; **SQLite WAL:** use **`sqlite3.Connection.backup()`** sobre o **schema real** (proibido `shutil.copy2`, que pode perder frames no `-wal`!). Documente RPO/RTO |
+| **Backup & Restore TESTADO** | Backup diário; **drill no CI** ou mensal (T3+) | Postgres: `pg_dump` → `sha256sum -c` → restore descartável; **SQLite WAL:** use **`sqlite3.Connection.backup()`** sobre o **schema real** (proibido `shutil.copy2`, que pode perder frames no `-wal`!). **Zero upload de backup em GitHub Artifacts de repo público.** Documente RPO/RTO |
 | **Watchdog operacional/financeiro (`vigia`)** | Contínuo (T3+) | Sidecar leve monitorando disco/CPU/API e **saldo de API LLM**, alertando só em mudança de estado |
 | **Limpeza de dívida & código morto** | Mensal / por sprint | `vulture` / `knip`, remover feature flags antigas e código depreciado (*sunset*) |
 | **Reavaliação de modelos/prompts (IA)** | Mensal / trimestral | Alerta de idade > 90 dias, re-run no Golden Set, comparar custo vs. novos modelos |
