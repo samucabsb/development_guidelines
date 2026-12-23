@@ -64,7 +64,7 @@ templates/
   Makefile.template / gitignore.template / env.example.template / CODEOWNERS.template
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
   pre-commit-config.yaml / pyproject-python-strict.toml / tsconfig-strict.json / k6-load-test.js
-benchmarks/                                # Aprendizados reais consolidados da auditoria de 30 projetos (C1 + C2, incl. DESAFIO-2)
+benchmarks/                                # Aprendizados reais consolidados da auditoria de 36 projetos (C1 + C2, incl. DESAFIO-2)
 ```
 
 ---
