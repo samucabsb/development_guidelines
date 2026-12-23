@@ -20,7 +20,7 @@
 ### Regras de Qualidade dos Testes (Anti-Teste-Falso)
 - **Herméticos, determinísticos e estritamente offline:** seed fixa, relógio congelado quando necessário e flags `HF_HUB_OFFLINE=1` / `TRANSFORMERS_OFFLINE=1` no CI para que qualquer download acidental falhe na hora.
 - **Smoke check de imports sem dev-deps (T2+):** garanta no CI que importar o app funciona apenas com dependências de produção (pega pacotes vazados de `dev`).
-- **Teste de discriminação contra commit pré-fix (gates críticos):** em bugs graves de segurança/triagem, valide que o novo teste realmente **reprova** a versão anterior ao fix.
+- **Teste de discriminação contra commit pré-fix (gates críticos):** em bugs graves de segurança/triagem, valide que o novo teste realmente **reprova** a versão anterior ao fix — ou automatize em CI rodando testes alterados no `merge-base` sem o diff de `src/` (*lição RxDB `test-without-fix.yml`*).
 - **Gate BDD / Spec-Driven (T3+):** PR `feat/*` que altera `src/` sem atualizar `specs/` (ou `.feature`) falha no CI (mantém spec viva!).
 - **Lighthouse autenticado (T3+):** rode auditoria de performance/a11y também nas telas **logadas com dados sintéticos**, não só na landing page pública.
 - **JS vanilla sem bundler (T0–T2):** teste lógica de browser com `node --test` ou `quickjs` em vez de pular testes.

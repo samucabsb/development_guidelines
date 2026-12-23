@@ -64,7 +64,7 @@ templates/
   Makefile.template / gitignore.template / env.example.template / CODEOWNERS.template
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
   pre-commit-config.yaml / pyproject-python-strict.toml / tsconfig-strict.json / k6-load-test.js
-benchmarks/                                # 36 projetos da residência (C1 + C2) + 10 gigantes OSS T4/T5 (bigtech-oss-evidence.md)
+benchmarks/                                # 36 projetos da residência (C1 + C2) + 23 gigantes OSS analisados (bigtech-oss-evidence.md)
 ```
 
 ---

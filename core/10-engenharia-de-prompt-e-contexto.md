@@ -50,7 +50,7 @@ Mais do que "o texto da pergunta", a qualidade de um agente de código ou produt
 ### Higiene de Janela de Contexto (Reduz Alucinação + Custo!)
 - **Qualidade > Quantidade:** excesso de contexto irrelevante (*lost in the middle*) **piora** a precisão e aumenta o custo linearmente.
 - **Passagem de bastão limpa:** ao finalizar uma fase (SDD → implementação → review), salve as decisões em `spec.md` / `tasks.md` / ADR no repositório para que qualquer nova sessão recomece leve e precisa.
-- **Anti-alucinação de versão:** sempre aponte o agente para a doc local instalada (`node_modules/.../docs/` ou código-fonte do pacote) ao mexer em frameworks recentes.
+- **Anti-alucinação de versão & `.claudeignore` cirúrgico:** sempre aponte o agente para a doc local instalada ao mexer em frameworks recentes — e corte ruído de janela ignorando `node_modules/` exceto docs locais (`!node_modules/**/README.md`, `!node_modules/**/AGENTS.md`, `!node_modules/**/CLAUDE.md` — *lição RxDB*).
 
 ---
 
