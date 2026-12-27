@@ -41,14 +41,14 @@ Mais do que "o texto da pergunta", a qualidade de um agente de código ou produt
 
 | Mecanismo | Uso Certo | Erro Comum |
 |---|---|---|
-| **`AGENTS.md` (raiz)** | Curto (< 60 linhas): Tier, comandos exatos, regras inegociáveis | Colar um manual de 800 linhas em toda sessão |
+| **`AGENTS.md` (raiz)** | Curto (< 60 linhas): Tier, comandos exatos e **regras não-padrão** (`-28,6%` tempo, `-16,6%` tokens — *ICSE 2026*) | Colar *overview* genérico/gerado por LLM (`/init`) — piora custo **`>+20%`** sem ganho (*ETH Zurich `arXiv:2602.11988`*) |
 | **`CLAUDE.md` (raiz + subpastas)** | `@AGENTS.md` + `git worktree` + regras específicas da pasta (só carregadas sob demanda) | Repetir tudo fora de contexto ou desatualizado |
 | **Skills (`SKILL.md`)** | Fluxos repetíveis com *planning boundary* e checklist | Deixar o agente improvisar cada tarefa |
 | **RAG / Busca no Repo** | Trazer só os trechos/contratos/ADRs relevantes (`top_k` calibrado + rerank) | Jogar 50 arquivos inteiros na janela ("context rot") |
-| **Memória / Sessão** | Uma tarefa atômica por sessão; compactar/limpar ao trocar de assunto | Misturar 5 features diferentes na mesma conversa longa |
+| **Memória / Sessão** | Uma tarefa atômica por sessão; compactar/mascarar outputs antigos em blocos | Misturar 5 features diferentes na mesma conversa longa |
 
 ### Higiene de Janela de Contexto (Reduz Alucinação + Custo!)
-- **Qualidade > Quantidade:** excesso de contexto irrelevante (*lost in the middle*) **piora** a precisão e aumenta o custo linearmente.
+- **Qualidade > Quantidade (*Context Rot*):** a precisão cai **muito antes** do limite da janela conforme tokens irrelevantes se acumulam (*Chroma 2025* / *lost in the middle*). Prefira *observation masking* em blocos tardios a sumarizar cada turno com LLM (*JetBrains `arXiv:2508.21433`*).
 - **Passagem de bastão limpa:** ao finalizar uma fase (SDD → implementação → review), salve as decisões em `spec.md` / `tasks.md` / ADR no repositório para que qualquer nova sessão recomece leve e precisa.
 - **Anti-alucinação de versão & `.claudeignore` cirúrgico:** sempre aponte o agente para a doc local instalada ao mexer em frameworks recentes — e corte ruído de janela ignorando `node_modules/` exceto docs locais (`!node_modules/**/README.md`, `!node_modules/**/AGENTS.md`, `!node_modules/**/CLAUDE.md` — *lição RxDB*).
 

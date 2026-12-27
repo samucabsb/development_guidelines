@@ -13,7 +13,7 @@ Seja direto, objetivo e cite **arquivo:linha** para cada achado. Não elogie à 
    - O diff passou de ~400 linhas úteis sem necessidade (deveria ser quebrado em PRs menores)?
 2. **SDD & TDD:**
    - Todos os critérios de aceite estão cobertos por testes que realmente falhariam se a lógica quebrasse (incluindo edge cases: vazio, nulo, timeout, erro externo, permissão negada)?
-   - Há algum mock que está escondendo o próprio comportamento testado?
+   - Algum teste foi apagado/enfraquecido apenas para ficar verde, ou algum mock esconde o próprio comportamento testado?
 3. **Arquitetura & Código Morto:**
    - Algum vazamento de camada (`domain`/`application` importando `infrastructure` ou repo concreto)?
    - Código de demo/teste/`TestClient` vazou para dentro de produção?
@@ -27,6 +27,7 @@ Seja direto, objetivo e cite **arquivo:linha** para cada achado. Não elogie à 
 5. **Segurança, Privacidade & Resiliência:**
    - Há segredo, token, PII em log, SQL por f-string, CORS `*` com credenciais, `except Exception: pass`, `/docs` exposto em prod, ou falta de sanitização de input/prompt injection?
    - Novas GitHub Actions / imagens / modelos externos estão pinados por SHA/digest?
+   - Alguma dependência nova foi sugerida sem verificação de existência/reputação (*anti-slopsquatting*)?
 6. **Doc Drift:**
    - `README.md`, `AGENTS.md`, ADRs, `openapi.d.ts` ou artefatos derivados ficaram desatualizados após esta mudança?
 7. **Product Craft (UX) & Concorrência de Dados:**
@@ -46,5 +47,8 @@ Classifique cada achado em:
 - **IMPORTANTE** (deve corrigir ou criar issue com dono)
 - **OPCIONAL / NIT** (melhoria simples)
 
-Termine com um veredito claro: `APROVAR`, `APROVAR COM RESSALVAS` ou `BLOQUEAR`.
+Finalize sempre com:
+1. **O que ainda parece frágil** (maior risco residual)
+2. **O que não foi possível verificar** (ambiente, integração ou teste não executado)
+3. Veredito claro: `APROVAR`, `APROVAR COM RESSALVAS` ou `BLOQUEAR`.
 ```

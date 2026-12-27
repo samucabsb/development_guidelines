@@ -1,6 +1,6 @@
 # 06 — Cibersegurança, Prevenção de Ataques, Privacidade & Supply Chain
 
-> Estudos recentes mostram que código gerado por IA **sem guia explícito de segurança** falha em checks de AppSec em **~38% das tarefas**. Quanto maior o Tier, maior a superfície de ataque — segurança escala **junto** com o projeto.
+> Estudos empíricos (Veracode 2025–2026) mostram que código gerado por IA **sem guia explícito de segurança** introduz vulnerabilidades em **~45% das tarefas** — e **modelos maiores/mais novos não corrigiram isso sozinhos**. Quanto maior o Tier, maior a superfície de ataque — segurança escala **junto** com o projeto.
 
 ---
 
@@ -50,6 +50,7 @@
 - **Trava externa de runner self-hosted (repo público):** se usar runner próprio para deploy, proteja com hook `ACTIONS_RUNNER_HOOK_JOB_STARTED` **fora do repositório** recusando qualquer job que não seja o workflow oficial na branch protegida (anti-RCE via PR de fork).
 - **Bots/agentes de IA em CI (`pull_request_target` / CLI):** **nunca** exponha secrets a forks sem gate prévio de usuário/time/label confiável, **`permissions: {}`** no job de triagem e token efêmero de GitHub App (*lição Temporal*); em agentes CLI, isole com `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` + `bubblewrap`/`socat` e passe `github_token` *read-only* para o OIDC não emitir token de escrita (*lição Phoenix*).
 - **Dependências estáveis em produção (PEP 440):** proíba sufixos pré-release (`aN`, `bN`, `rcN`, `.devN`) nas dependências de produção do `pyproject.toml` (*lição Phoenix*).
+- **Anti-*Slopsquatting* (pacotes alucinados pela IA):** modelos inventam **`5,2%` (comerciais) a `21,7%` (OSS)** de nomes de pacotes (`USENIX Security 2025`), e atacantes já registram nomes recorrentes com malware. Mantenha `pip/npm install` sob aprovação humana/allowlist, instale **sempre** via lockfile travado no CI (`uv sync --frozen`, `npm ci`) e verifique existência/idade/mantenedor antes de aceitar nova dependência.
 - **Digest-pinning de scanners e imagens base:** prefira rodar scanners críticos (ex.: Trivy) via imagem **pinada por `@sha256:...`** em vez de action com tag mutável, e sempre mantenha **exit-code bloqueante** para `CRITICAL` com fix.
 - **Verificação de checksum de modelos/artefatos:** se um Dockerfile baixar `.joblib`/`.onnx`/`.gguf` de release, **valide obrigatoriamente o arquivo `.sha256`** no build (nunca só publique o checksum sem conferi-lo!).
 - **Containers:** usuário não-root (`UID ≥ 1000`), `no-new-privileges:true`, `init: true`, `mem_limit`, `HEALTHCHECK` real, imagens base *slim*/*distroless* (e `.dockerignore` excluindo `eval/`, `tests/`, `docs/` e PDFs brutos!).

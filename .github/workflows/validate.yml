@@ -97,7 +97,34 @@ jobs:
               except Exception as exc:
                   errors.append(f"TOML inválido em {p}: {exc}")
 
-          # 4. Links Markdown relativos (ignorando URLs e âncoras)
+          # 4. Zero arquivos vazios (anti-placeholder)
+          for p in root.rglob("*"):
+              if ".git" in p.parts or not p.is_file():
+                  continue
+              if p.stat().st_size == 0:
+                  errors.append(f"VAZIO: {p} está vazio")
+
+          # 5. Sintaxe Python (ast.parse sem gerar __pycache__)
+          import ast
+          for p in root.rglob("*.py"):
+              if ".git" in p.parts:
+                  continue
+              try:
+                  ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+              except SyntaxError as exc:
+                  errors.append(f"Python inválido em {p}: {exc}")
+
+          # 6. Supply chain: 100% das GitHub Actions pinadas por SHA-40
+          uses_re = re.compile(r'^\s*-?\s*uses:\s*["\']?([^\s"\'#]+)', re.M)
+          sha40_re = re.compile(r"^[^@]+@[0-9a-f]{40}$")
+          for wf in list(root.glob(".github/workflows/*.yml")) + list(root.glob("templates/github-workflows/*.yml")):
+              for target in uses_re.findall(wf.read_text(encoding="utf-8")):
+                  if target.startswith("./") or target.startswith("docker://"):
+                      continue
+                  if not sha40_re.match(target):
+                      errors.append(f"ACTION SEM SHA-40 em {wf}: {target}")
+
+          # 7. Links Markdown relativos (ignorando URLs e âncoras)
           link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
           for p in root.rglob("*.md"):
               if ".git" in p.parts:
@@ -116,5 +143,5 @@ jobs:
               for e in errors:
                   print(f"::error::{e}")
               sys.exit(1)
-          print("OK: Todos os checks de tamanho, JSON, TOML e links passaram!")
+          print("OK: Todos os checks de tamanho, vazios, JSON, TOML, Python, SHA-40 e links passaram!")
           PY

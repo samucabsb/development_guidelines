@@ -12,7 +12,7 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 
 const BASE_URL = __ENV.BASE_URL || "http://127.0.0.1:8000";
-const ENDPOINT = __ENV.ENDPOINT || "/health";
+const ENDPOINT = __ENV.ENDPOINT || "/health/ready";
 const PROFILE = __ENV.PROFILE || "smoke";
 
 const profiles = {
