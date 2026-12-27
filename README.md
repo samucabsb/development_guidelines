@@ -69,15 +69,15 @@ templates/
 benchmarks/                                # residencia-audit-summary.md (36 projetos) + bigtech-oss-evidence.md (23 OSS + 20 estudos)
 docs/                                      # Portal GitHub Pages (index.md, templates.md — sem duplicar core/, prompts/, skills/)
 scripts/prepare_pages_docs.py              # Monta .pages-docs/ a partir da fonte única e reescreve links externos
-mkdocs.yml                                 # Configuração MkDocs Material (claro/escuro, busca PT-BR, Mermaid, copy)
-.github/workflows/pages.yml                # Build strict + gate de segurança estática (core/06) + deploy GitHub Pages
+mkdocs.yml                                 # Configuração do site (lida nativamente pelo Zensical — claro/escuro, busca PT-BR, Mermaid)
+.github/workflows/pages.yml                # Build Zensical strict + gate de segurança estática (core/06) + deploy GitHub Pages
 ```
 
 ---
 
 ## Dogfooding (Aplicando as Próprias Regras Aqui)
 
-Este repositório é **T0/T1** (documentação, prompts, skills e templates). Por isso ele **não** tem Docker, Airflow, banco de dados nem `node_modules` — apenas dois workflows ultraleves (Actions pinadas por SHA real): `.github/workflows/validate.yml` (valida JSON, YAML, TOML, frontmatter de skills, links internos e tamanho ≤ 1 MB) e `.github/workflows/pages.yml` (build `mkdocs --strict`, gate de segurança e publicação no GitHub Pages).
+Este repositório é **T0/T1** (documentação, prompts, skills e templates). Por isso ele **não** tem Docker, Airflow, banco de dados nem `node_modules` — apenas dois workflows ultraleves (Actions pinadas por SHA real): `.github/workflows/validate.yml` (valida JSON, YAML, TOML, frontmatter de skills, links internos e tamanho ≤ 1 MB) e `.github/workflows/pages.yml` (build `zensical --strict`, gate de segurança e publicação no GitHub Pages).
 
 ## Licença
 
