@@ -87,4 +87,4 @@ nav:
   - Templates: templates.md
   - Benchmarks:
       - 36 Projetos da Residência (C1 + C2): benchmarks/residencia-audit-summary.md
-      - 23 Gigantes Open-Source: benchmarks/bigtech-oss-evidence.md
+      - 23 Gigantes OSS & 20 Estudos: benchmarks/bigtech-oss-evidence.md

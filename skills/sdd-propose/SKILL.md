@@ -25,4 +25,5 @@ Este fluxo autoriza **apenas planejamento**. **Não** edite arquivos de código-
    - Se houver IA/API paga: existe plano de custo (determinístico primeiro, cache, routing, `max_tokens`, cota) e stub para stress test?
    - Critérios de aceite são testáveis deterministicamente?
    - Tarefas quebradas em fatias pequenas (PR ≤ 400 linhas úteis)?
-5. **Parar e solicitar revisão humana.**
+5. **Protocolo *Goldfish* (Google EGM — T2+):** recomende validar a spec em uma **sessão nova sem contexto** (*Comprehension*, *Antagonistic Review* e *Implementation Readiness*) antes de iniciar código.
+6. **Parar e solicitar revisão humana.**

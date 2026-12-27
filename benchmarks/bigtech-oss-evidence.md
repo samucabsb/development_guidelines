@@ -1,4 +1,4 @@
-# Evidências de Mercado — 10 Repositórios Open-Source T4/T5 (Dezembro/2026)
+# Evidências de Mercado — 23 Repositórios OSS & 20 Estudos Big Tech (2022–2026)
 
 > Análise direta via APIs oficiais (GitHub/GitLab) em **23/12/2026**, sem clonar ~17+ GB. Foco: **como times de engenharia de referência usam IA, validam mudanças, protegem supply chain e evitam over-engineering** — separando o que vale em T0–T3 do que é exclusivo de T4–T5.
 
@@ -59,3 +59,33 @@
 | [Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) | LLM/Evals • **17%** • **100%** | Sandbox de agente em CI (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` + `bubblewrap`/`socat` + `github_token` *read-only*) + proibição de pré-release PEP 440 em prod (`core/06`). |
 | [pola-rs/polars](https://github.com/pola-rs/polars) | Rust/Py • **16%** • 0% | `AI_POLICY.md` anti-*slop*: não gerar código para plataforma sem teste real + remover comentários narrando o *antes/depois* (`core/02`). |
 | [pydantic/pydantic-core](https://github.com/pydantic/pydantic-core) | Rust/Py • 0% • 0% | Referência viva de anti-over-engineering: **`8 MB`** e apenas **`2` workflows** (`ci.yml` + `codspeed.yml`). |
+
+---
+
+## 5. Síntese — 20 Estudos Científicos & Big Tech (2022–2026)
+
+*Evidências primárias revisadas em **27/12/2026** (separando ganhos medidos de hype).*
+
+| # | Fonte (Instituição / Ano) | Achado Medido | Onde Entrou |
+|---:|---|---|---|
+| 1 | [Google — Elephant-Goldfish Model](https://opensource.googleblog.com/2026/10/introducing-elephant-goldfish-model-plugin.html) (out/2026) | Sessão *Elefante* (sem código) + revisão *Goldfish* *stateless* (3 passos) | `core/02`, `sdd-propose` |
+| 2 | [OpenAI — Harness Engineering](https://openai.com/index/harness-engineering/) (fev/2026) | ~1M LOC / 5 meses projetando ambiente (regras, feedback e contexto) | `core/02` |
+| 3 | [Mitchell Hashimoto — My AI Adoption Journey](https://mitchellh.com/writing/my-ai-adoption-journey) (fev/2026) | Erro repetido do agente vira trava/ferramenta no ambiente (*harness*) | `core/02` |
+| 4 | [Anthropic — Harness Design](https://www.anthropic.com/research/harness-design-long-running-apps) (mar/2026) | Auto-avaliação sofre viés de elogio; separe *Builder* vs. *Evaluator* | `core/02`, `pr-review` |
+| 5 | [Anthropic — Context Engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) & [Harnesses](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) (2025) | Atenção escassa; *initializer* + *coding agent* com artefatos limpos | `core/02`, `core/10` |
+| 6 | [Stripe — Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents) (fev/2026) | 1.300+ PRs/semana revisados por humanos, cercados de código determinístico | `core/02` |
+| 7 | [Spotify — Honk (Partes 1–3)](https://engineering.atspotify.com/2025/11/spotifys-background-coding-agent-part-1) (nov–dez/2025) | 1.500+ PRs com design por restrição e loops determinísticos | `core/02` |
+| 8 | [Google/DeepMind/MIT — Scaling Agent Systems](https://arxiv.org/abs/2512.08296) (2025–2026) | Multiagente: **`+80,8%`** paralelizável vs. **`-39%` a `-70%`** sequencial | `core/04` |
+| 9 | [UC Berkeley — MAST](https://arxiv.org/abs/2503.13657) (NeurIPS 2025) | 14 modos de falha MAS em 3 grupos (*design*, *desalinhamento*, *verificação*) | `core/04` |
+| 10 | [JetBrains — Simple Observation Masking](https://arxiv.org/abs/2508.21433) (NeurIPS DL4Code 2025) | Mascarar outputs antigos de *tools* em blocos corta custo **`~50%`** | `core/05`, `core/10` |
+| 11 | [Chroma — Context Rot](https://www.trychroma.com/research/context-rot) (jul/2025) | Queda real de precisão muito antes do limite da janela de contexto | `core/10` |
+| 12 | [ETH Zurich — Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) (2026) | *Overviews*/`AGENTS.md` gerados por LLM encarecem **`>+20%`** sem ganho | `core/10`, `AGENTS.md` |
+| 13 | [ICSE JAWs — Impact of AGENTS.md](https://arxiv.org/abs/2601.20404) (2026) | `AGENTS.md` curto humano: **`-28,64%`** tempo, **`-16,58%`** tokens saída | `core/10`, `AGENTS.md` |
+| 14 | [Ling et al. — Process Requirements](https://arxiv.org/abs/2612.12229) (dez/2026) | Agentes seguem apenas **`38,4%–52,5%`** de regras só em texto | `core/02` |
+| 15 | [Martin Fowler / Thoughtworks — SDD](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) (2025–2026) | SDD em ascensão; *"complacency with AI code"* em **Hold** no Radar | `core/02` |
+| 16 | [METR — Experienced OS Dev RCT](https://arxiv.org/abs/2507.09089) (jul/2025 + upd. fev/2026) | Devs **19% mais lentos** achando que estavam 20% mais rápidos (*update* inconclusivo) | `core/09` |
+| 17 | [Cui et al. (MS/Accenture) + DORA 2025](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report) & GitClear (2025–2026) | `+26%` tarefas, mas IA amplifica instabilidade e eleva duplicação/*churn* | `core/09` |
+| 18 | [Meta — ACH Mutation Testing](https://engineering.fb.com/2025/09/30/security/llms-are-the-key-to-mutation-testing-and-better-compliance/) & *JiTTests* (FSE 2026) | Testes efêmeros no diff barraram 74 SEVs de privacidade (H1 2026) | `core/09` |
+| 19 | [Perry et al. (CCS 2023)](https://arxiv.org/abs/2211.03622), [Veracode](https://www.veracode.com/blog/spring-2026-genai-code-security/) & USENIX *Slopsquatting* (2025) | **`45%`** código inseguro sem guia; **`5,2%–21,7%`** pacotes alucinados | `core/06` |
+| 20 | [Anthropic — Skill Formation](https://arxiv.org/abs/2601.20245) & [MS/CMU (CHI 2025)](https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/) | Delegar cego cai **`-17 pp`** em debug/domínio; mais confiança = menos crítica | `core/02` |
+

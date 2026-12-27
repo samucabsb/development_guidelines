@@ -25,6 +25,7 @@ Antes de chamar um modelo *frontier*, tente resolver na ordem abaixo:
   - Defina `max_input_tokens` e `max_output_tokens` **explícitos** em toda chamada.
   - Recupere com `top_k` calibrado + reranking barato em vez de despejar 20k tokens "por garantia".
   - Saída JSON compacta (chaves curtas, sem repetir o enunciado, sem "certamente! aqui está...").
+  - **Observation Masking > LLM Summary (agentes T3+):** em históricos longos de *tools*, substituir outputs antigos por placeholder curto (mantendo raciocínio e ações) **corta custo em `~50%`** com acerto igual/superior à sumarização por LLM (`JetBrains arXiv:2508.21433`). Aplique em **blocos tardios**, nunca a cada turno, para não invalidar o *prefix cache*.
 - **Batch API (offline = ~50% mais barato):** evals, classificação em lote, enriquecimento de catálogo e reprocessamento no Airflow **devem** usar endpoints assíncronos/batch em vez de chamadas síncronas interativas.
 - **FinOps de CI/CD:** em pipelines pesados/caros, abra PRs WIP como **Draft** (com path filters ou `[skip ci]` até ficar pronto — *lição GitLab*) e instale `torch` **CPU-only** também em jobs de scan (`safety`/`pip-audit` — *lição Ambiance*).
 - **Avalie Break-Even de Self-Host / Quantização:**

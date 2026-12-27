@@ -56,7 +56,7 @@ core/
   10-engenharia-de-prompt-e-contexto.md    # Prompt de produção, prefix cache, SHA-256 e Context Engineering p/ agentes
   11-scorecard-nota-10.md                  # Rubrica 0–10, hard caps e checklist Núcleo + Condicionais (T0–T5)
   12-produto-ux-e-acabamento.md            # Product Craft, 4 estados de UI, design tokens, ACID/locks/idempotência
-prompts/                                   # Prompts prontos (kickoff v2, PR review, audit, FinOps/latência)
+prompts/                                   # master-kickoff.md, pr-review-bigtech.md, audit-existing-repo.md, optimize-cost-latency.md
 skills/                                    # Skills reutilizáveis (sdd-propose, tdd-implement, bigtech-audit, perf-stress-check)
 templates/
   docs/                                    # descoberta-e-duvidas, plano-de-testes, checklist-release, post-mortem, pull-request-template
@@ -66,7 +66,7 @@ templates/
   Makefile.template / gitignore.template / env.example.template / CODEOWNERS.template
   AGENTS.md.template / CLAUDE.md.template / SECURITY.md.template
   pre-commit-config.yaml / pyproject-python-strict.toml / tsconfig-strict.json / k6-load-test.js
-benchmarks/                                # 36 projetos da residência (C1 + C2) + 23 gigantes OSS analisados (bigtech-oss-evidence.md)
+benchmarks/                                # residencia-audit-summary.md (36 projetos) + bigtech-oss-evidence.md (23 OSS + 20 estudos)
 docs/                                      # Portal GitHub Pages (index.md, templates.md — sem duplicar core/, prompts/, skills/)
 scripts/prepare_pages_docs.py              # Monta .pages-docs/ a partir da fonte única e reescreve links externos
 mkdocs.yml                                 # Configuração MkDocs Material (claro/escuro, busca PT-BR, Mermaid, copy)

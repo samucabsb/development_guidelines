@@ -18,6 +18,7 @@
 |---|---|---|
 | **Projetos da Residência** | **36** projetos reais (`C1` + `C2` + lote dez/2026) | Evolução `C1` média **6,9** → `C2` média **7,9**; lote novo média **6,9** ([detalhes](../benchmarks/residencia-audit-summary.md)) |
 | **Gigantes Open-Source** | **23** repositórios `T4/T5` e nicho (via API) | Padrões de governança de IA + **`9/23`** ainda com `0%` SHA-pinning ([detalhes](../benchmarks/bigtech-oss-evidence.md)) |
+| **Estudos Científicos & Big Tech** | **20** papers/posts (Google, Anthropic, OpenAI, Meta, Stripe, Spotify, ETH, METR, Veracode) | EGM *Goldfish*, Harness Engineering, anti-*slopsquatting*, *observation masking* ([detalhes](../benchmarks/bigtech-oss-evidence.md)) |
 | **Caso em Produção (`inquilino-certo`)** | Deploy real Fly.io (`iad`) `T3` | Repo/CI **~9,7/10** (`125` testes, `94,91%`), rollback real MTTR **32,7 s**, `k6` **0% erro** (`P95 = 222 ms` BR→`iad`) |
 
 ---
@@ -26,9 +27,9 @@
 
 ```mermaid
 flowchart LR
-    A["1. SDD (Spec)\nClassifica Tier T0-T5\nDefine critérios Given/When/Then"] --> B["2. TDD (RED -> GREEN -> REFACTOR)\nTeste falha antes do código\nSem código morto"]
-    B --> C["3. Guardrails no CI\nLint, tipos, AST, AppSec\nSHA-40 + evals"]
-    C --> D["4. Revisão Humana (HITL)\nDiff <= 500 LOC\nAnti-doc-drift no mesmo PR"]
+    A["1. SDD + Goldfish (EGM)\nClassifica Tier T0-T5\nSpec revisada em sessão limpa"] --> B["2. TDD (RED -> GREEN -> REFACTOR)\nTeste falha antes do código\nNunca enfraquecer testes"]
+    B --> C["3. Harness no CI\nLint, tipos, AST, AppSec\nSHA-40 + evals"]
+    C --> D["4. Revisão Humana (HITL)\nDiff <= 500 LOC + fechamento honesto\nAnti-doc-drift no mesmo PR"]
     D -.->|"Novo requisito"| A
 ```
 
